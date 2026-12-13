@@ -159,9 +159,30 @@ header{padding-top:58px}
 #recres span{font-size:26px}
 .recok{background:#d8fff2;color:#06805f}.recmid{background:#fff6e0;color:#8a5a00}.recno,.recself{background:#eaf6ff;color:#1d6fa5}
 #recnote{display:block;color:#777;font-size:12px;margin-top:6px}
+/* V4 sign-in */
+#login{display:none}
+body.locked #login{display:flex;position:fixed;inset:0;z-index:20000;background:linear-gradient(135deg,#4361ee,#7209b7 55%,#f72585);align-items:center;justify-content:center;padding:16px;overflow:auto}
+body.locked>header,body.locked>main,body.locked #topbar,body.locked #whoami{display:none}
+.lgbox{background:#fff;border-radius:28px;padding:24px 26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.lgbox h2{margin:4px 0;color:var(--purple)}
+.lgtop{font-size:54px}
+#lgform label{display:block;text-align:left;font-weight:bold;margin:12px 0 4px}
+#lgform input,#tcode,#tnames{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #c9d2ff;margin-top:4px}
+#lgform .btn{margin-top:16px;width:100%;font-size:22px}
+#lgmsg,#tmsg{margin-top:10px;color:#1d6fa5;font-weight:bold}
+.lglink{margin-top:14px;border:0;background:none;color:#7209b7;font:inherit;text-decoration:underline;cursor:pointer}
+.tbox{max-width:720px;text-align:left}
+.tbox .trow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ttab{width:100%;border-collapse:collapse;font-size:15px}.ttab td,.ttab th{border:1px solid #dde;padding:5px 8px}.ttab th{background:#eef1ff}
+#whoami{position:fixed;right:12px;top:10px;z-index:10001;background:rgba(255,255,255,.95);border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 3px 10px rgba(0,0,0,.2);font-weight:normal;color:#3a0ca3}
+#whoami button{border:0;border-radius:999px;background:#ffd6e8;color:#9d0059;font:inherit;font-weight:bold;padding:4px 10px;margin-left:6px;cursor:pointer}
+#pcards{display:none}
+@media print{body.printcards>*{display:none!important}body.printcards #pcards{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{border:2px dashed #888;border-radius:12px;padding:12px;break-inside:avoid;font-family:Arial,sans-serif}.pc1{font-weight:bold;font-size:15px}.pc2{font-size:12px;color:#555;margin-bottom:8px}.pc3{font-size:17px}.pc4{font-size:22px;font-weight:bold;margin-top:4px}}
+@media (max-width:600px){#whoami{top:auto;bottom:12px;left:12px;right:auto}}
 </style>
 </head>
-<body>
+<body class="locked">
 <header>
  <h1>🚀 Grade 3 Study, Play, and Practice Lab</h1>
  <p>Units 1–3 • Vocabulary • Spelling • Grammar • Games • Practice</p>
@@ -620,6 +641,72 @@ function recFinish() {
   else if (j.s >= 0.7) { softTone(); prSay('e1'); res.innerHTML = `<div class="recmid">👍 Almost! Listen to the model again and say <b>${x.w}</b> once more.<br><span>⭐⭐☆</span></div>`; }
   else { bad(); res.innerHTML = `<div class="recno">💪 Nice try! I heard “${heard}”. Listen carefully and try again.<br><span>⭐☆☆</span></div>`; }
 }
+
+// ---------- V4: student sign-in (light classroom gate) ----------
+// Passwords are generated from each name with a fixed key, so they never change and need no server.
+const LK = 'b85e7b47a9e45ac3af4577ce';
+const TEACH_H = '8000043418281049';
+function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+const PWW = ['tiger', 'panda', 'koala', 'zebra', 'camel', 'eagle', 'shark', 'whale', 'otter', 'llama', 'robin', 'mango', 'apple', 'lemon', 'peach', 'melon', 'berry', 'grape', 'olive', 'cocoa', 'rocket', 'planet', 'comet', 'star', 'moon', 'cloud', 'river', 'ocean', 'forest', 'desert', 'island', 'castle', 'bridge', 'garden', 'pencil', 'crayon', 'button', 'kite', 'robot', 'train', 'bike', 'boat', 'drum', 'flute', 'piano', 'violin', 'lion', 'horse', 'bunny', 'puppy', 'kitten', 'duck', 'frog', 'owl', 'bee', 'fox', 'deer', 'seal', 'crab', 'parrot', 'dolphin', 'falcon', 'turtle', 'gecko'];
+const normName = s => (s || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+function pwFor(name) { const h = cyrb53(LK + '|' + normName(name)); return PWW[h % 64] + (10 + Math.floor(h / 64) % 90); }
+const ME = { name: null };
+try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
+(() => {
+  const L = document.createElement('div'); L.id = 'login';
+  L.innerHTML = `<div class="lgbox">
+    <div class="lgtop">🚀</div><h2>Grade 3 Study, Play, and Practice Lab</h2><p>Sign in to start learning!</p>
+    <form id="lgform" autocomplete="off">
+      <label>👤 Your name<input id="lgname" dir="auto" placeholder="First and last name" required></label>
+      <label>🔑 Your password<input id="lgpass" placeholder="e.g. tiger47" required autocapitalize="off" spellcheck="false"></label>
+      <button class="btn" type="submit">▶ Sign in</button>
+      <div id="lgmsg"></div>
+    </form>
+    <button id="lgteach" class="lglink">👩‍🏫 Teacher</button>
+  </div>
+  <div class="lgbox tbox" id="tpanel" hidden>
+    <button class="recx" id="tclose" title="Close">✕</button>
+    <h2>👩‍🏫 Teacher: student passwords</h2>
+    <div id="tlock"><p>Enter the teacher code.</p><input id="tcode" type="password" placeholder="Teacher code"><button class="btn sm" id="tgo">Open</button><div id="tmsg"></div></div>
+    <div id="tarea" hidden>
+      <p>Paste your class list — one student per line. You can add the class after a dash, e.g. <i>Sara Ahmed - 3A</i>. Passwords are made from the names, so they never change.</p>
+      <textarea id="tnames" dir="auto" rows="7" placeholder="Sara Ahmed - 3A&#10;Omar Khaled - 3A"></textarea>
+      <div class="trow"><button class="btn sm" id="tgen">Create passwords</button><button class="btn sm alt" id="tcsv" disabled>⬇ Download list (Excel)</button><button class="btn sm alt" id="tprint" disabled>🖨 Print cards</button></div>
+      <div id="tout"></div>
+    </div>
+  </div>`;
+  document.body.appendChild(L);
+  const tag = document.createElement('div'); tag.id = 'whoami'; document.body.appendChild(tag);
+  const setUser = n => {
+    ME.name = n; try { n ? localStorage.setItem('g3user', n) : localStorage.removeItem('g3user'); } catch (e) {}
+    document.body.classList.toggle('locked', !n);
+    tag.innerHTML = n ? `Hi, <b>${n.split(' ')[0].replace(/[<>&]/g, '')}</b>! 👋 <button id="lgout">Sign out</button>` : '';
+    if (n) $('#lgout').onclick = () => { if (confirm('Sign out?')) { setUser(null); } };
+  };
+  setUser(ME.name);
+  $('#lgform').onsubmit = e => {
+    e.preventDefault();
+    const n = $('#lgname').value.trim().replace(/\s+/g, ' '), pw = $('#lgpass').value.trim().toLowerCase().replace(/\s+/g, '');
+    if (normName(n).split(' ').length < 1 || !normName(n)) return;
+    if (pw === pwFor(n)) { $('#lgmsg').textContent = ''; $('#lgpass').value = ''; setUser(n); try { good(); } catch (e) {} }
+    else { $('#lgmsg').innerHTML = '💪 That name and password don’t match. Check your card and try again.'; try { softTone(); } catch (e) {} }
+  };
+  // teacher tools
+  const tp = $('#tpanel');
+  $('#lgteach').onclick = () => { tp.hidden = false; $('#lgform').closest('.lgbox').hidden = true; };
+  $('#tclose').onclick = () => { tp.hidden = true; $('#lgform').closest('.lgbox').hidden = false; };
+  $('#tgo').onclick = () => { if (String(cyrb53('teach|' + $('#tcode').value.trim())) === TEACH_H) { $('#tlock').hidden = true; $('#tarea').hidden = false; } else $('#tmsg').textContent = 'Wrong code.'; };
+  $('#tcode').onkeydown = e => { if (e.key === 'Enter') $('#tgo').click(); };
+  let rows = [];
+  const esc = s => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  $('#tgen').onclick = () => {
+    rows = $('#tnames').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.split(/\s+[-–—]\s+|\t|,/); const name = m[0].trim().replace(/\s+/g, ' '); return { name, cls: (m[1] || '').trim(), pw: pwFor(name) }; });
+    $('#tout').innerHTML = rows.length ? `<table class="ttab"><tr><th>#</th><th>Name</th><th>Class</th><th>Password</th></tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${r.pw}</b></td></tr>`).join('')}</table>` : '';
+    $('#tcsv').disabled = $('#tprint').disabled = !rows.length;
+  };
+  $('#tcsv').onclick = () => { const csv = '﻿Name,Class,Password\n' + rows.map(r => [r.name, r.cls, r.pw].map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Grade 3 Lab - student passwords.csv'; a.click(); };
+  $('#tprint').onclick = () => { const w = document.getElementById('pcards') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'pcards' })); w.innerHTML = rows.map(r => `<div class="pcard"><div class="pc1">🚀 Grade 3 Study, Play, and Practice Lab</div><div class="pc2">mrwaleedyoussif.github.io/g3-word-lab</div><div class="pc3">👤 ${esc(r.name)}${r.cls ? ' • ' + esc(r.cls) : ''}</div><div class="pc4">🔑 ${r.pw}</div></div>`).join(''); document.body.classList.add('printcards'); setTimeout(() => { window.print(); document.body.classList.remove('printcards'); }, 200); };
+})();
 
 // ---------- TABS ----------
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});
