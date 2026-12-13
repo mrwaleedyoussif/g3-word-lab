@@ -775,7 +775,107 @@ renderGL = function () {
   });
 };
 
-renderGL();
+// ---------- V9: grammar = exactly the 15 weekly lessons of the Practice Book KSA (Units 1-3) ----------
+(() => {
+  const S0 = JSON.parse(JSON.stringify(SEG)), A = (k, src) => { if (S0[src]) SEG[k] = S0[src]; };
+  const T = (id, u, t, e, tip, x) => ({ id, u, t, e, tip, x: x.map(([s, l]) => ({ s, l })) });
+  const L = [
+    T('g1', 1, 'Sentences and Sentence Fragments', 'A sentence tells a complete thought. It has a subject and a predicate. A fragment is not complete.', 'A <b>statement</b> tells something and ends with a period (.). A <b>question</b> asks something and ends with a question mark (?).',
+      [['The puppy runs fast.', 'Sentence ✔'], ['Runs very fast.', 'Fragment ✘ – who runs?'], ['The little puppy.', 'Fragment ✘ – what does it do?'], ['We planted seeds.', 'Statement .'], ['Did you water the plants?', 'Question ?']]),
+    T('g2', 1, 'Commands and Exclamations', 'A command tells someone to do something. An exclamation shows strong feeling.', 'Command → ends with a period (.) &nbsp; Exclamation → ends with an exclamation mark (!)',
+      [['Close the door.', 'Command .'], ['What a big garden!', 'Exclamation !'], ['Please wash your hands.', 'Command .'], ['Wow, we won the game!', 'Exclamation !']]),
+    T('g3', 1, 'Subjects', 'The subject tells who or what the sentence is about.', 'Ask: <b>Who?</b> or <b>What?</b> A subject can be one word (Omar) or many words (My little sister).',
+      [['My sister reads a book.', 'Subject: My sister'], ['The tall tree fell down.', 'Subject: The tall tree'], ['Omar kicks the ball.', 'Subject: Omar'], ['My friends and I went to the park.', 'Multiword subject']]),
+    T('g3p', 1, 'Predicates', 'The predicate tells what the subject does or is.', 'The predicate always has a verb. A <b>compound predicate</b> has two verbs joined by <b>and</b> or <b>or</b>.',
+      [['My sister reads a book.', 'Predicate: reads a book'], ['The tall tree fell down.', 'Predicate: fell down'], ['The cat jumped and ran.', 'Compound predicate'], ['We sing or dance at parties.', 'Compound predicate']]),
+    null, // g4 kept as it is
+    T('g5', 2, 'Kinds of Nouns', 'A common noun names any person, place, or thing. A proper noun names a special one and begins with a capital letter.', 'Proper nouns start with a CAPITAL letter. A <b>concrete</b> noun can be seen or touched (book); an <b>abstract</b> noun is an idea or feeling (kindness).',
+      [['city, Riyadh', 'common → proper'], ['boy, Peter', 'common → proper'], ['day, Monday', 'common → proper'], ['book, apple, chair', 'concrete nouns'], ['love, kindness, fear', 'abstract nouns']]),
+    T('g6', 2, 'Singular and Plural Nouns', 'Singular means one. Plural means more than one. Add s to most nouns. Add e s to nouns ending in s, x, c h, or s h.', '-s: cat → cats &nbsp; -es: box → boxes &nbsp; y → ies: baby → babies, city → cities',
+      [['one cat, two cats', 'add -s'], ['one box, three boxes', 'add -es'], ['one dish, many dishes', 'add -es'], ['one baby, two babies', 'y → ies'], ['one city, many cities', 'y → ies']]),
+    T('g7', 2, 'Special Nouns', 'Some nouns change their spelling to make the plural. Some nouns do not change at all.', 'Learn these by heart! A <b>collective noun</b> names a group: a team, a class, a flock of birds.',
+      [['child, children', 'change'], ['man, men', 'change'], ['mouse, mice', 'change'], ['tooth, teeth', 'change'], ['foot, feet', 'change'], ['sheep, sheep', 'no change'], ['a team of players', 'collective noun']]),
+    T('gc1', 2, 'Combining Sentences', 'Two sentences can tell about the same thing. Join them to make one sentence. Join two subjects with and. Join two nouns in the predicate with and.', 'Ali reads. Sami reads. → <b>Ali and Sami read.</b> &nbsp; I like apples. I like grapes. → <b>I like apples and grapes.</b>',
+      [['Ali reads. Sami reads. → Ali and Sami read.', 'join the subjects'], ['The cat is soft. The rabbit is soft. → The cat and the rabbit are soft.', 'join the subjects'], ['I like apples. I like grapes. → I like apples and grapes.', 'join the predicate nouns'], ['We saw a lion. We saw a tiger. → We saw a lion and a tiger.', 'join the predicate nouns']]),
+    null, null, null, // g8 g9 g10 kept
+    T('g11', 3, 'Past-Tense Verbs', 'Past tense tells what already happened. Add e d to most verbs.', 'play → played &nbsp; bake → baked &nbsp; cry → cried &nbsp; stop → stopped &nbsp; Some verbs change: go → went, see → saw',
+      [['Yesterday we played football.', 'played'], ['Last night I saw the moon.', 'saw (irregular)'], ['The baby cried.', 'cry → cried'], ['The bus stopped.', 'stop → stopped']]),
+    T('g11f', 3, 'Future-Tense Verbs', 'Future tense tells what will happen. Use will before the verb.', 'will + verb (no -s): He <b>will play</b>. ✔ &nbsp; He will plays. ✘',
+      [['Tomorrow we will visit Grandma.', 'will visit'], ['Next year I will be in Grade 4.', 'will be'], ['She will read a story.', 'will + verb, no -s'], ['They will travel to Abha.', 'will travel']]),
+    T('gc2', 3, 'Combining Sentences with Verbs', 'When two sentences have the same subject, join the verbs with and or or. When you join two subjects with and, the verb has no s.', 'The dog runs. The dog jumps. → <b>The dog runs and jumps.</b> &nbsp; Ali plays. Omar plays. → <b>Ali and Omar play.</b>',
+      [['The dog runs. The dog jumps. → The dog runs and jumps.', 'join the verbs'], ['Sam sings. Sam dances. → Sam sings and dances.', 'join the verbs'], ['We can read. We can draw. → We can read or draw.', 'join with or'], ['Ali plays. Omar plays. → Ali and Omar play.', 'two subjects → no -s']])
+  ];
+  const keep = { 4: 'g4', 9: 'g8', 10: 'g9', 11: 'g10' }, old = {}; GT.forEach(t => old[t.id] = t);
+  const NEW = L.map((t, i) => t || old[keep[i]]);
+  GT.length = 0; NEW.forEach(t => GT.push(t));
+  // audio: rule recordings cut to the matching sentences; reuse example recordings where the words are the same
+  SEG.g2_e = ['gr', 17.72, 22.45]; SEG.g3_e = ['gr', 30.33, 33.3]; SEG.g3p_e = ['gr', 33.6, 36.2];
+  SEG.g11_e = ['gr', 143.18, 147.68]; SEG.g11f_e = ['gr', 147.98, 151.95]; delete SEG.gc1_e; delete SEG.gc2_e;
+  A('g1_x3', 'g2_x0'); A('g1_x4', 'g2_x1'); A('g2_x0', 'g2_x2'); A('g2_x1', 'g2_x3'); delete SEG.g2_x2; delete SEG.g2_x3;
+  A('g3p_x0', 'g3_x0'); A('g3p_x1', 'g3_x1'); A('g3_x2', 'g9_x2'); delete SEG.g3_x3;
+  A('g11f_x0', 'g11_x2'); delete SEG.g11_x2;
+  ['gp_g3p:gp_g3', 'gp_gc1:gp_g4', 'gp_g11f:gp_g11', 'gp_gc2:gp_g9'].forEach(p => { const [n, o] = p.split(':'); if (IMG[o] && !IMG[n]) IMG[n] = IMG[o]; });
+  Object.assign(GBK, { g1: 'Unit 1 · Week 1 · Practice Book p. 9–13', g2: 'Unit 1 · Week 2 · Practice Book p. 23–27', g3: 'Unit 1 · Week 3 · Practice Book p. 37–41', g3p: 'Unit 1 · Week 4 · Practice Book p. 51–55', g4: 'Unit 1 · Week 5 · Practice Book p. 65–69',
+    g5: 'Unit 2 · Week 1 · Practice Book p. 79–83', g6: 'Unit 2 · Week 2 · Practice Book p. 93–97', g7: 'Unit 2 · Week 3 · Practice Book p. 107–111', gc1: 'Unit 2 · Week 4 · Practice Book p. 121–125', g8: 'Unit 2 · Week 5 · Practice Book p. 135–139',
+    g9: 'Unit 3 · Week 1 · Practice Book p. 149–153', g10: 'Unit 3 · Week 2 · Practice Book p. 163–167', g11: 'Unit 3 · Week 3 · Practice Book p. 177–181', g11f: 'Unit 3 · Week 4 · Practice Book p. 191–195', gc2: 'Unit 3 · Week 5 · Practice Book p. 205–209' });
+  Object.assign(GACT, { g1: ['🧩', 'Sentence or Fragment?'], g2: ['❗', 'Command or Exclamation?'], g3: ['🔎', 'Find the Subject'], g3p: ['✂️', 'Find the Predicate'], g5: ['🏙️', 'Kinds of Nouns'], g7: ['🐭', 'Special Nouns'], gc1: ['🔗', 'Combine the Sentences'], g11: ['⏪', 'Past-Tense Verbs'], g11f: ['⏩', 'Future-Tense Verbs'], gc2: ['🧷', 'Combine with Verbs'] });
+  while (GCOL.length < 15) GCOL.push(['#f15bb5', '#00bbf9', '#9b5de5'][GCOL.length % 3]);
+  // practice banks
+  Object.assign(GB, {
+    g5c: [['book', 'Concrete'], ['kindness', 'Abstract'], ['apple', 'Concrete'], ['fear', 'Abstract'], ['chair', 'Concrete'], ['friendship', 'Abstract'], ['happiness', 'Abstract'], ['tree', 'Concrete'], ['courage', 'Abstract'], ['camel', 'Concrete']],
+    g6y: [['baby', 'babies'], ['city', 'cities'], ['story', 'stories'], ['puppy', 'puppies'], ['berry', 'berries'], ['party', 'parties'], ['day', 'days'], ['toy', 'toys'], ['key', 'keys'], ['boy', 'boys']],
+    g7c: [['a ___ of players', 'team', ['herd', 'flock']], ['a ___ of birds', 'flock', ['team', 'class']], ['a ___ of students', 'class', ['flock', 'herd']], ['a ___ of camels', 'herd', ['team', 'class']]],
+    gc1: [['Ali reads. Sami reads.', 'Ali and Sami read.', ['Ali reads and Sami.', 'Ali and Sami reads.']], ['The cat is soft. The rabbit is soft.', 'The cat and the rabbit are soft.', ['The cat is soft and the rabbit.', 'The cat and the rabbit is soft.']], ['I like apples. I like grapes.', 'I like apples and grapes.', ['I and apples like grapes.', 'I like apples. and grapes.']], ['We saw a lion. We saw a tiger.', 'We saw a lion and a tiger.', ['We and a tiger saw a lion.', 'We saw a lion, a tiger saw.']], ['Fahd drinks milk. Fahd drinks juice.', 'Fahd drinks milk and juice.', ['Fahd and juice drinks milk.', 'Fahd drinks milk juice.']], ['Mom went to the shop. Dad went to the shop.', 'Mom and Dad went to the shop.', ['Mom went and Dad to the shop.', 'Mom went to the shop and Dad.']]],
+    g11f: [['Tomorrow we ___ Grandma. (visit)', 'will visit', ['visited', 'will visits']], ['Next year I ___ in Grade 4. (be)', 'will be', ['was', 'will is']], ['Tomorrow it ___ . (rain)', 'will rain', ['rained', 'will rains']], ['Next week she ___ a cake. (bake)', 'will bake', ['baked', 'will bakes']], ['Tonight they ___ TV. (watch)', 'will watch', ['watched', 'will watches']], ['Soon the bus ___ . (come)', 'will come', ['came', 'will comes']]],
+    gc2: [['The dog runs. The dog jumps.', 'The dog runs and jumps.', ['The dog runs and the dog.', 'The dog run and jump.']], ['Sam sings. Sam dances.', 'Sam sings and dances.', ['Sam sings and Sam.', 'Sam sing and dance.']], ['Ali plays. Omar plays.', 'Ali and Omar play.', ['Ali and Omar plays.', 'Ali plays and Omar.']], ['We can read. We can draw.', 'We can read or draw.', ['We can read or we.', 'We read can or draw.']], ['The bird sings. The bird flies.', 'The bird sings and flies.', ['The bird sing and fly.', 'The bird sings and the bird.']], ['Fahd swims. Saad swims.', 'Fahd and Saad swim.', ['Fahd and Saad swims.', 'Fahd swims and Saad.']]]
+  });
+  const R = x => x[Math.floor(Math.random() * x.length)], _gq0 = gq0;
+  gq0 = function (id) {
+    if (id === 'g1' && Math.random() < .4) { const [s, a] = R(GB.g2.filter(x => /Statement|Question/.test(x[1]))); return { p: `Is this a statement or a question?<div class="gsent">${s}</div>`, o: ['Statement', 'Question'], a, say: s }; }
+    if (id === 'g2') { const [s, a] = R(GB.g2.filter(x => /Command|Exclamation/.test(x[1]))); return { p: `Is this a command or an exclamation?<div class="gsent">${s}</div>`, o: ['Command', 'Exclamation'], a, say: s }; }
+    if (id === 'g3' || id === 'g3p') { const [su, pr] = R(GB.g3), w1 = su.split(' '), w2 = pr.split(' '), mid = w1[w1.length - 1] + ' ' + w2[0], s = id === 'g3'; return { p: `Which part is the <b>${s ? 'SUBJECT' : 'PREDICATE'}</b>?<div class="gsent">${su} ${pr}</div>`, o: shuffle([su, pr, mid]), a: s ? su : pr, say: su + ' ' + pr }; }
+    if (id === 'g5' && Math.random() < .35) { const [w, a] = R(GB.g5c); return { p: `Is this a concrete noun or an abstract noun?<div class="gsent">${w}</div>`, o: ['Concrete', 'Abstract'], a, say: w }; }
+    if (id === 'g6' && Math.random() < .35) { const [s, pl] = R(GB.g6y), st = s.slice(0, -1); return { p: `Make it plural:<div class="gsent">one ${s} → two ___</div>`, o: shuffle([pl, ...[...new Set([s + 's', st + 'ies', s + 'es'])].filter(v => v !== pl).slice(0, 2)]), a: pl, say: `one ${s}, two ${pl}`, typ: 1 }; }
+    if (id === 'g7' && Math.random() < .25) { const [s, a, w] = R(GB.g7c); return { p: `Choose the collective noun:<div class="gsent">${s}</div>`, o: shuffle([a, ...w]), a, say: s.replace('___', a) }; }
+    if (id === 'gc1' || id === 'gc2') { const [s, a, w] = R(GB[id]); return { p: `Choose the best way to combine:<div class="gsent">${s}</div>`, o: shuffle([a, ...w]), a, say: a }; }
+    if (id === 'g11') { const [s, a, w] = R(GB.g11.filter(x => !/^will/.test(x[1]))); return { p: `Choose the past-tense verb.<div class="gsent">${s}</div>`, o: shuffle([a, ...w]), a, say: s.replace(/ \(.*\)/, '').replace('___', a) }; }
+    if (id === 'g11f') { const [s, a, w] = R(GB.g11f); return { p: `Choose the future-tense verb.<div class="gsent">${s}</div>`, o: shuffle([a, ...w]), a, say: s.replace(/ \(.*\)/, '').replace('___', a) }; }
+    return _gq0(id);
+  };
+  // learn-more content for the new and split lessons
+  Object.assign(GMORE, {
+    g1: { how: ['A <b>sentence</b> tells a <b>complete thought</b>. It has a <b>subject</b> (who or what) and a <b>predicate</b> (what happens).', 'A sentence begins with a <b>capital letter</b> and ends with an <b>end mark</b>.', 'A <b>statement</b> tells something → period (.). A <b>question</b> asks something → question mark (?).', 'A <b>fragment</b> is only part of a sentence. Add the missing subject or predicate.'],
+      ex: [['My brother plays football.', 'Sentence ✔'], ['Plays football.', 'Fragment – who plays?'], ['In the tree.', 'Fragment'], ['The sun is hot today.', 'Statement .'], ['Where is my pencil?', 'Question ?'], ['Can you help me?', 'Question ?']],
+      oops: [['ran to school', 'Ali ran to school.', 'Add a subject, a capital letter and a period.'], ['Do you like dates.', 'Do you like dates?', 'A question needs a question mark.']] },
+    g2: { how: ['A <b>command</b> tells someone to do something. The subject <b>you</b> is hidden.', 'A command ends with a <b>period (.)</b>. Polite commands often use <b>please</b>.', 'An <b>exclamation</b> shows strong feeling like surprise, joy, or fear.', 'An exclamation ends with an <b>exclamation mark (!)</b>.'],
+      ex: [['Please open the window.', 'Command .'], ['Sit down.', 'Command .'], ['Wash your hands.', 'Command .'], ['What a beautiful garden!', 'Exclamation !'], ['Wow, we won!', 'Exclamation !'], ['How tall that tower is!', 'Exclamation !']],
+      oops: [['open your book', 'Open your book.', 'Capital letter and a period.'], ['what a big cake.', 'What a big cake!', 'Strong feeling → exclamation mark.']] },
+    g3: { how: ['The <b>subject</b> tells <b>who or what</b> the sentence is about.', 'Find it by asking “Who?” or “What?” before the verb.', 'A <b>multiword subject</b> has more than one word: <i>My little sister, The old man</i>.', 'Two subjects can be joined with <b>and</b>: <i>Omar and Fahd</i>.'],
+      ex: [['[Omar] reads a book.', 'one-word subject'], ['[The tall boy] kicked the ball.', 'multiword subject'], ['[My friends and I] went to the park.', 'multiword subject'], ['[The old camel] walks slowly.', 'multiword subject'], ['[Birds] fly.', 'one-word subject']],
+      oops: [['Reads a book.', 'Omar reads a book.', 'Every sentence needs a subject.']] },
+    g3p: { how: ['The <b>predicate</b> tells what the subject <b>does or is</b>.', 'The predicate always has a <b>verb</b>.', 'A <b>compound predicate</b> has two verbs with the same subject.', 'Join the two verbs with <b>and</b> or <b>or</b>.'],
+      ex: [['Omar [reads a book.]', 'predicate'], ['The teacher [is kind.]', 'predicate tells what the subject is'], ['The cat [jumped and ran.]', 'compound predicate'], ['We [sing or dance.]', 'compound predicate'], ['The baby [laughs and claps.]', 'compound predicate']],
+      oops: [['The dog barked. The dog ran.', 'The dog barked and ran.', 'Same subject → join the predicates with and.']] },
+    g7: { how: ['Some nouns do <b>not</b> add -s or -es. They <b>change their spelling</b>: <i>man → men, foot → feet</i>.', 'Some nouns stay <b>the same</b>: <i>sheep, deer, fish</i>.', 'Learn these words by heart – there is no rule!', 'A <b>collective noun</b> names a group as one thing: <i>a team, a class, a flock of birds, a herd of camels</i>.'],
+      ex: [['child → children', 'changes'], ['woman → women', 'changes'], ['goose → geese', 'changes'], ['person → people', 'changes'], ['one deer → two deer', 'stays the same'], ['a herd of camels', 'collective noun'], ['a class of students', 'collective noun']],
+      oops: [['three mouses', 'three mice', 'Mouse is special.'], ['five sheeps', 'five sheep', 'Sheep does not change.']] },
+    gc1: { how: ['Look for two short sentences that tell about the <b>same thing</b>.', '<b>Same predicate?</b> Join the two <b>subjects</b> with <b>and</b>: <i>Ali reads. Sami reads. → Ali and Sami read.</i>', '<b>Same subject and verb?</b> Join the two <b>nouns</b> in the predicate with <b>and</b>: <i>I like apples. I like grapes. → I like apples and grapes.</i>', 'Two subjects joined by <b>and</b> are plural – use <b>are</b> / a verb with no -s.'],
+      ex: [['Ali reads. Sami reads. → Ali and Sami read.', 'subjects'], ['Mom cooks. Dad cooks. → Mom and Dad cook.', 'subjects'], ['The cat is soft. The rabbit is soft. → The cat and the rabbit are soft.', 'subjects'], ['I like apples. I like grapes. → I like apples and grapes.', 'predicate nouns'], ['We saw a lion. We saw a tiger. → We saw a lion and a tiger.', 'predicate nouns']],
+      oops: [['Ali and Sami reads.', 'Ali and Sami read.', 'Two subjects → verb with no -s.'], ['I like apples. And grapes.', 'I like apples and grapes.', 'Make one sentence.']] },
+    g11: { how: ['A <b>past-tense verb</b> tells what <b>already happened</b>.', 'Add <b>-ed</b> to most verbs: <i>play → played</i>. Verb ends in e → add <b>-d</b>: <i>bake → baked</i>.', 'Consonant + y → <b>-ied</b>: <i>cry → cried</i>. Short vowel + one consonant → double it: <i>stop → stopped</i>.', 'Some verbs change: <i>go → went, see → saw, eat → ate, run → ran, fly → flew</i>.'],
+      ex: [['Yesterday I walked to school.', 'walked'], ['She smiled at me.', 'e → -d'], ['The baby cried.', 'y → -ied'], ['The car stopped.', 'double the consonant'], ['Last week we went to Makkah.', 'irregular'], ['I ate dates.', 'irregular']],
+      oops: [['Yesterday I play football.', 'Yesterday I played football.', 'Yesterday → past tense.'], ['He goed home.', 'He went home.', 'Go is irregular.']] },
+    g11f: { how: ['A <b>future-tense verb</b> tells what <b>will happen</b>.', 'Use <b>will</b> + the verb: <i>We will travel.</i>', 'After <b>will</b>, the verb has <b>no -s, -ed, or -ing</b>: <i>He will play</i> (not <i>will plays</i>).', 'Time words: <i>tomorrow, next week, soon, tonight</i>.'],
+      ex: [['Tomorrow it will rain.', 'will rain'], ['Next week we will visit Abha.', 'will visit'], ['She will read a story.', 'no -s after will'], ['Soon the bus will come.', 'will come'], ['They will play football tonight.', 'will play']],
+      oops: [['He will plays.', 'He will play.', 'No -s after will.'], ['Tomorrow we visited Grandma.', 'Tomorrow we will visit Grandma.', 'Tomorrow → future.']] },
+    gc2: { how: ['If two sentences have the <b>same subject</b>, join the <b>verbs</b> with <b>and</b> or <b>or</b>.', '<i>The dog runs. The dog jumps. → The dog runs and jumps.</i>', 'If two sentences have the <b>same verb</b>, join the <b>subjects</b> with <b>and</b>.', 'Two subjects joined by <b>and</b> → the verb has <b>no -s</b>: <i>Ali and Omar play.</i>'],
+      ex: [['The dog runs. The dog jumps. → The dog runs and jumps.', 'join verbs'], ['Sam sings. Sam dances. → Sam sings and dances.', 'join verbs'], ['We can read. We can draw. → We can read or draw.', 'or = choice'], ['Ali plays. Omar plays. → Ali and Omar play.', 'two subjects → no -s'], ['The bird sings. The bird flies. → The bird sings and flies.', 'join verbs']],
+      oops: [['Ali and Omar plays.', 'Ali and Omar play.', 'Two subjects → verb with no -s.'], ['The dog runs and the dog jumps.', 'The dog runs and jumps.', 'Do not repeat the subject.']] }
+  });
+  delete GMORE.g12;
+})();
+renderGL(); renderGActs();
+
 // ---------- V4: student sign-in (light classroom gate) ----------
 // Passwords are generated from each name with a fixed key, so they never change and need no server.
 const LK = 'b85e7b47a9e45ac3af4577ce';
