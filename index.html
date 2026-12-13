@@ -159,6 +159,19 @@ header{padding-top:58px}
 #recres span{font-size:26px}
 .recok{background:#d8fff2;color:#06805f}.recmid{background:#fff6e0;color:#8a5a00}.recno,.recself{background:#eaf6ff;color:#1d6fa5}
 #recnote{display:block;color:#777;font-size:12px;margin-top:6px}
+/* V8 grammar: learn more */
+.gmore{margin:12px 0 2px;border-radius:16px;background:#f7f5ff;border:2px dashed #c9bfff;padding:6px 14px}
+.gmore summary{cursor:pointer;font-family:var(--fh,inherit);font-weight:600;font-size:17px;color:#5a189a;padding:6px 0;list-style:none}
+.gmore summary::-webkit-details-marker{display:none}.gmore summary::after{content:' ▾'}.gmore[open] summary::after{content:' ▴'}
+.gmore h4{margin:12px 0 6px;color:#3a0ca3;font-family:var(--fh,inherit);font-weight:600}
+.gm-how ol{margin:0;padding-left:22px;line-height:1.6;font-size:16px}.gm-how li{margin:3px 0}
+.gm-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.gm-row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 10px;box-shadow:0 2px 6px rgba(80,60,180,.08)}
+.gm-row .gs{flex:1;font-weight:700}.gm-row .glab{font-size:12px;background:#fff3c4;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.gm-oops{display:grid;gap:8px;margin-bottom:8px}
+.gm-o{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;background:#fff;border-radius:12px;padding:8px 12px;border-left:5px solid #ef476f}
+.gm-w{color:#b00020;text-decoration:line-through;text-decoration-color:rgba(176,0,32,.4)}.gm-r{color:#06805f;font-weight:800}.gm-o small{grid-column:1/-1;color:#555}
+@media (max-width:600px){.gm-o{grid-template-columns:1fr}}
 /* V4 sign-in */
 #login{display:none}
 body.locked #login{display:flex;position:fixed;inset:0;z-index:20000;background:linear-gradient(135deg,#4361ee,#7209b7 55%,#f72585);align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -707,6 +720,62 @@ function spellOut(w) {
   }).catch(fb);
 }
 
+// ---------- V8: deeper grammar explanations (Practice Book KSA, Units 1-3) ----------
+const GMORE = {
+  g1: { how: ['A <b>sentence</b> is a group of words that tells a <b>complete thought</b>.', 'Every sentence has a <b>subject</b> (who or what) and a <b>predicate</b> (what happens).', 'A sentence begins with a <b>capital letter</b> and ends with an <b>end mark</b> (. ? !).', 'A <b>fragment</b> is only part of a sentence. Fix it by adding the missing subject or predicate.'],
+    ex: [['My brother plays football.', 'Sentence ✔'], ['Plays football.', 'Fragment – who plays?'], ['My brother.', 'Fragment – what does he do?'], ['The bird sings in the tree.', 'Sentence ✔'], ['In the tree.', 'Fragment – no subject, no action'], ['We visited the museum.', 'Sentence ✔']],
+    oops: [['ran to school', 'Ali ran to school.', 'Add a subject, a capital letter and a period.'], ['The happy children', 'The happy children laughed.', 'Add what the subject does.']] },
+  g2: { how: ['A <b>statement</b> tells something. It ends with a period (.).', 'A <b>question</b> asks something. It ends with a question mark (?).', 'A <b>command</b> tells someone to do something. It ends with a period (.) – the subject “you” is hidden.', 'An <b>exclamation</b> shows strong feeling like surprise or joy. It ends with an exclamation mark (!).'],
+    ex: [['The sun is hot today.', 'Statement .'], ['Where is my pencil?', 'Question ?'], ['Please open the window.', 'Command .'], ['Wash your hands.', 'Command .'], ['What a beautiful garden!', 'Exclamation !'], ['Wow, we won the game!', 'Exclamation !'], ['Can you help me?', 'Question ?']],
+    oops: [['Do you like dates.', 'Do you like dates?', 'A question needs a question mark.'], ['how tall that tower is!', 'How tall that tower is!', 'Start every sentence with a capital letter.']] },
+  g3: { how: ['The <b>subject</b> tells <b>who or what</b> the sentence is about. Find it by asking “Who?” or “What?”', 'A <b>multiword subject</b> has more than one word: <i>My little sister</i>, <i>The old man</i>.', 'The <b>predicate</b> tells what the subject <b>does or is</b>. It always has a verb.', 'A <b>compound predicate</b> has two verbs with the same subject, joined by <b>and</b> or <b>or</b>.'],
+    ex: [['[Omar] [reads a book.]', 'one-word subject'], ['[The tall boy] [kicked the ball.]', 'multiword subject'], ['[My friends and I] [went to the park.]', 'multiword subject'], ['[The cat] [jumped and ran.]', 'compound predicate'], ['[We] [sing or dance at the party.]', 'compound predicate'], ['[The teacher] [is kind.]', 'predicate tells what the subject is']],
+    oops: [['The dog barked. The dog ran.', 'The dog barked and ran.', 'Join two predicates with “and” when the subject is the same.']] },
+  g4: { how: ['A <b>simple sentence</b> has one subject and one predicate: <i>Sam swims.</i>', 'A <b>compound sentence</b> joins two simple sentences.', 'Use a <b>comma</b> and a joining word (<b>and, but, or</b>) between the two sentences.', '<b>and</b> adds an idea · <b>but</b> shows a different idea · <b>or</b> gives a choice.'],
+    ex: [['I like rice.', 'simple'], ['I like rice, and my brother likes bread.', 'compound – and'], ['It was cold, but we played outside.', 'compound – but'], ['We can walk, or we can take the bus.', 'compound – or'], ['Fahd drew a picture, and Saad painted it.', 'compound – and'], ['The shop was open, but it had no milk.', 'compound – but']],
+    oops: [['I was tired I went to bed.', 'I was tired, so I went to bed. / I was tired, and I went to bed.', 'Do not run two sentences together – add a comma and a joining word.'], ['I like cats but, not dogs.', 'I like cats, but I do not like dogs.', 'The comma goes before the joining word.']] },
+  g5: { how: ['A <b>noun</b> names a person, place, or thing.', 'A <b>common noun</b> names any person, place, or thing: <i>boy, city, school</i>.', 'A <b>proper noun</b> names a special one and starts with a <b>capital letter</b>: <i>Ahmed, Dammam, Monday, National Day</i>.', 'A <b>concrete noun</b> is something you can see or touch (<i>book, apple</i>). An <b>abstract noun</b> is an idea or feeling (<i>love, kindness, fear</i>).'],
+    ex: [['teacher → Mr. Al-Khatib', 'common → proper'], ['country → Oman', 'common → proper'], ['month → July', 'common → proper'], ['park → Qabel Park', 'common → proper'], ['chair, flower, dates', 'concrete nouns'], ['happiness, courage, friendship', 'abstract nouns']],
+    oops: [['We visited riyadh on friday.', 'We visited Riyadh on Friday.', 'Names of cities and days are proper nouns – use capitals.']] },
+  g6: { how: ['<b>Singular</b> = one. <b>Plural</b> = more than one.', 'Add <b>-s</b> to most nouns: <i>book → books</i>.', 'Add <b>-es</b> to nouns ending in <b>s, x, ch, sh</b>: <i>bus → buses, box → boxes, lunch → lunches, dish → dishes</i>.', 'If a noun ends in <b>consonant + y</b>, change <b>y to i</b> and add <b>-es</b>: <i>baby → babies, city → cities</i>. (Vowel + y just adds -s: <i>boy → boys, day → days</i>.)'],
+    ex: [['pen → pens', 'add -s'], ['class → classes', 'add -es (s)'], ['fox → foxes', 'add -es (x)'], ['bench → benches', 'add -es (ch)'], ['bush → bushes', 'add -es (sh)'], ['story → stories', 'y → ies'], ['key → keys', 'vowel + y → add -s']],
+    oops: [['two boxs', 'two boxes', 'Words ending in x take -es.'], ['many babys', 'many babies', 'Consonant + y → change y to i and add -es.']] },
+  g7: { how: ['Some nouns do <b>not</b> add -s or -es. They <b>change their spelling</b>: <i>man → men, foot → feet</i>.', 'Some nouns stay <b>the same</b> for one and many: <i>sheep, deer, fish</i>.', 'Learn these words by heart – there is no rule!', 'A <b>collective noun</b> names a group as one thing: <i>a team of players, a class of students, a flock of birds</i>.'],
+    ex: [['child → children', 'changes'], ['woman → women', 'changes'], ['tooth → teeth', 'changes'], ['mouse → mice', 'changes'], ['goose → geese', 'changes'], ['one deer → two deer', 'stays the same'], ['a herd of camels', 'collective noun']],
+    oops: [['three mouses', 'three mice', 'Mouse is irregular.'], ['two childs', 'two children', 'Child is irregular.'], ['five sheeps', 'five sheep', 'Sheep does not change.']] },
+  g8: { how: ['A <b>possessive noun</b> shows who or what <b>owns</b> something.', 'For <b>one</b> owner, add <b>’s</b>: <i>the boy’s bag</i>.', 'For a <b>plural</b> owner that ends in <b>s</b>, add only <b>’</b>: <i>the boys’ bags</i>.', 'For a plural that does <b>not</b> end in s, add <b>’s</b>: <i>the children’s toys, the men’s cars</i>.'],
+    ex: [['the cat’s tail', 'one cat'], ['the cats’ tails', 'many cats'], ['Omar’s book', 'one owner'], ['the teacher’s desk', 'one teacher'], ['the teachers’ room', 'many teachers'], ['the women’s shop', 'plural without s']],
+    oops: [['the dogs bone (one dog)', 'the dog’s bone', 'Use an apostrophe to show owning.'], ['the childrens’ toys', 'the children’s toys', 'Children does not end in s → add ’s.']] },
+  g9: { how: ['A <b>verb</b> is the main word in the predicate.', 'An <b>action verb</b> tells what the subject <b>does</b>: <i>run, jump, write, eat</i>.', 'Ask: “What does the subject do?” The answer is the action verb.', 'A sentence can have more than one action verb: <i>The boy <u>ran</u> and <u>jumped</u>.</i>'],
+    ex: [['The horse <u>gallops</u> fast.', 'gallops'], ['Mom <u>cooks</u> dinner.', 'cooks'], ['We <u>planted</u> a tree.', 'planted'], ['The baby <u>cries</u> at night.', 'cries'], ['Ali <u>swims</u> and <u>dives</u>.', 'two action verbs'], ['Birds <u>build</u> nests.', 'build']],
+    oops: [['The cat is happy.', '“is” is not an action verb', 'Action verbs show something you can do.']] },
+  g10: { how: ['A <b>present-tense verb</b> tells what happens <b>now</b> or every day.', 'If the subject is <b>one</b> (he, she, it, Omar, the dog), add <b>-s</b>: <i>The dog runs.</i>', 'Add <b>-es</b> after s, x, ch, sh, o: <i>watches, fixes, goes</i>. Consonant + y → <b>-ies</b>: <i>cry → cries</i>.', 'If the subject is <b>more than one</b>, or <b>I / you / we / they</b>, do <b>not</b> add -s: <i>The dogs run. I run.</i>'],
+    ex: [['He plays.', 'one → -s'], ['They play.', 'many → no -s'], ['She watches TV.', 'one → -es'], ['We watch TV.', 'we → no -s'], ['The baby cries.', 'y → ies'], ['I study English.', 'I → no -s'], ['My friends study English.', 'many → no -s']],
+    oops: [['She play football.', 'She plays football.', 'One subject (she) → add -s.'], ['The boys runs.', 'The boys run.', 'More than one → no -s.']] },
+  g11: { how: ['A <b>past-tense verb</b> tells what <b>already happened</b>. Add <b>-ed</b> to most verbs: <i>play → played</i>.', 'Verb ends in <b>e</b> → add only <b>-d</b>: <i>bake → baked</i>. Consonant + y → <b>-ied</b>: <i>cry → cried</i>. Short vowel + one consonant → double it: <i>stop → stopped</i>.', 'Some past-tense verbs are <b>irregular</b>: <i>go → went, see → saw, eat → ate, run → ran</i>.', 'A <b>future-tense verb</b> tells what <b>will happen</b>. Use <b>will</b> + verb: <i>We will travel tomorrow.</i>'],
+    ex: [['Yesterday I walked to school.', 'past -ed'], ['She smiled at me.', 'e → -d'], ['The baby cried.', 'y → -ied'], ['The car stopped.', 'double the consonant'], ['Last week we went to Makkah.', 'irregular past'], ['Tomorrow it will rain.', 'future – will'], ['Next year I will be in Grade 4.', 'future – will']],
+    oops: [['Yesterday I play football.', 'Yesterday I played football.', '“Yesterday” → past tense.'], ['Tomorrow we visited Grandma.', 'Tomorrow we will visit Grandma.', '“Tomorrow” → future with will.'], ['He goed home.', 'He went home.', 'Go is irregular.']] },
+  g12: { how: ['<b>Quotation marks</b> (“ ”) go around the <b>exact words</b> someone says.', 'Begin the spoken words with a <b>capital letter</b>.', 'Put the <b>comma, period, question mark, or exclamation mark inside</b> the closing quotation mark.', 'Use a comma between the speaker and the words: <i>Mom said, “Time for lunch.”</i>'],
+    ex: [['“I am hungry,” said Fahd.', 'speaker after'], ['Fahd said, “I am hungry.”', 'speaker before'], ['“Where are you going?” asked Dad.', 'question inside'], ['“We won!” shouted the team.', 'exclamation inside'], ['The teacher said, “Open your books.”', 'period inside']],
+    oops: [['“Come here”, said Ali.', '“Come here,” said Ali.', 'The comma goes inside the quotation marks.'], ['Ali said “come here.”', 'Ali said, “Come here.”', 'Add a comma and a capital letter.']] }
+};
+const _renderGL = renderGL;
+renderGL = function () {
+  _renderGL();
+  const tops = GT.filter(t => !gru || t.u === gru);
+  $$('#glearn .gcard').forEach((c, i) => {
+    const t = tops[i], m = t && GMORE[t.id]; if (!m) return;
+    const d = document.createElement('details'); d.className = 'gmore';
+    d.innerHTML = `<summary>📖 Learn more: rules, more examples & common mistakes</summary>
+      <div class="gm-how"><h4>How it works</h4><ol>${m.how.map(h => `<li>${h}</li>`).join('')}</ol></div>
+      <h4>More examples</h4><div class="gm-ex">${m.ex.map(([s, l]) => `<div class="gm-row"><button class="gpl-btn gm-say" title="Listen">🔊</button><span class="gs">${s}</span><span class="glab">${l}</span></div>`).join('')}</div>
+      ${m.oops ? `<h4>⚠️ Watch out!</h4><div class="gm-oops">${m.oops.map(([w, r, why]) => `<div class="gm-o"><span class="gm-w">✘ ${w}</span><span class="gm-r">✔ ${r}</span><small>${why}</small></div>`).join('')}</div>` : ''}`;
+    d.querySelectorAll('.gm-say').forEach(b => b.onclick = () => tts(b.nextElementSibling.textContent.replace(/[“”\[\]]/g, '').replace(/→/g, ',')));
+    c.appendChild(d);
+  });
+};
+
+renderGL();
 // ---------- V4: student sign-in (light classroom gate) ----------
 // Passwords are generated from each name with a fixed key, so they never change and need no server.
 const LK = 'b85e7b47a9e45ac3af4577ce';
