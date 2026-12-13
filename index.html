@@ -7,7 +7,7 @@
 <style>
 :root{--sky:#4cc9f0;--blue:#4361ee;--purple:#7209b7;--pink:#f72585;--sun:#ffbe0b;--green:#06d6a0;--orange:#fb8500;--ink:#1d1b3a;--card:#fff;--bg:#f3f6ff}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded","Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font-family:var(--fb);background:var(--bg);color:var(--ink)}
 header{background:linear-gradient(120deg,var(--blue),var(--purple) 55%,var(--pink));color:#fff;padding:18px 16px 0;text-align:center}
 header h1{margin:0;font-size:clamp(22px,4vw,34px);letter-spacing:.5px}
 header p{margin:4px 0 12px;opacity:.9}
@@ -180,27 +180,56 @@ body.locked>header,body.locked>main,body.locked #topbar,body.locked #whoami{disp
 @media print{body.printcards>*{display:none!important}body.printcards #pcards{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 .pcard{border:2px dashed #888;border-radius:12px;padding:12px;break-inside:avoid;font-family:Arial,sans-serif}.pc1{font-weight:bold;font-size:15px}.pc2{font-size:12px;color:#555;margin-bottom:8px}.pc3{font-size:17px}.pc4{font-size:22px;font-weight:bold;margin-top:4px}}
 @media (max-width:600px){#whoami{top:auto;bottom:12px;left:12px;right:auto}}
-/* V5 teacher dashboard */
-#tpanel.tbox{max-width:1100px}
-#tdash h3{margin:16px 0 6px;color:var(--purple)}
+/* V6 smart teacher dashboard */
+#tpanel.tbox{max-width:1280px}
+body.locked #login:has(#tdash:not([hidden])){align-items:flex-start}
+#tdash h3{margin:22px 0 8px;color:#2b2d6e;font-family:var(--fh);font-weight:600;font-size:21px}
+#tdash h4{margin:4px 0 6px;font-family:var(--fh);font-weight:600;color:#3a0ca3}
 .dnote{background:#eef1ff;border-radius:14px;padding:14px;font-weight:bold;margin:10px 0}
+.dsample{background:repeating-linear-gradient(45deg,#fff3c4,#fff3c4 12px,#ffe9a0 12px,#ffe9a0 24px);border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:8px}
 .dbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-.dsep{width:10px}
-.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
-.dcard{background:linear-gradient(135deg,#eef1ff,#fdf0ff);border-radius:16px;padding:12px;text-align:center}
-.dcard b{display:block;font-size:26px;color:#3a0ca3}.dcard span{font-size:13px;color:#555}
-.dscroll{overflow:auto;max-height:420px;border-radius:12px;border:1px solid #e3e6f5}
-.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab th{position:sticky;top:0;background:#1f3864;color:#fff;padding:7px 8px;text-align:left}
-.dtab td{padding:6px 8px;border-bottom:1px solid #eef}.dtab tr:nth-child(even) td{background:#fafbff}.dtab tr{cursor:pointer}.dtab tr:hover td{background:#fff6d6}
-.dtab tr.idle td{color:#999}.dtag{font-size:11px;background:#ffe0e0;color:#a00;border-radius:999px;padding:1px 7px}
-.pct{font-weight:bold;border-radius:999px;padding:1px 8px}.pct.hi{background:#d8fff2;color:#06805f}.pct.mid{background:#fff3d0;color:#8a5a00}.pct.lo{background:#ffe0e0;color:#b00020}
-.dwho{position:relative;background:#fffdf3;border:2px solid #ffd60a;border-radius:16px;padding:10px 14px;margin:12px 0}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.dbarrow{display:grid;grid-template-columns:1fr 2fr auto auto;gap:8px;align-items:center;font-size:14px;margin:4px 0}
-.dbarrow i{display:block;height:12px;border-radius:6px;background:#f72585}.dbarrow i.hi{background:#06d6a0}.dbarrow i.mid{background:#ffb703}.dbarrow i.lo{background:#ef476f}
+.dlbl{font-size:12px;font-weight:800;color:#8a8db5;text-transform:uppercase;letter-spacing:.06em;margin:0 2px 0 8px}.dlbl:first-child{margin-left:0}
+.dgrow{flex:1}
+#dq{font:inherit;border:2px solid #d6dbff;border-radius:999px;padding:6px 14px;min-width:200px;margin-left:auto}
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.dcard{position:relative;border-radius:20px;padding:14px 16px;color:#fff;overflow:hidden;box-shadow:0 8px 20px rgba(58,12,163,.15)}
+.dcard.c1{background:linear-gradient(135deg,#4361ee,#4cc9f0)}.dcard.c2{background:linear-gradient(135deg,#7209b7,#b5179e)}.dcard.c3{background:linear-gradient(135deg,#06a77d,#06d6a0)}.dcard.c4{background:linear-gradient(135deg,#f77f00,#fcbf49)}.dcard.c5{background:linear-gradient(135deg,#f72585,#ff8fab)}
+.dcard i{position:absolute;right:10px;top:6px;font-size:34px;opacity:.35;font-style:normal}
+.dcard b{display:block;font-family:var(--fh);font-size:34px;font-weight:700;line-height:1.1}.dcard b small{font-size:18px;opacity:.8}
+.dcard span{font-size:14px;opacity:.95}
+.dcard em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px}
+.dins{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.din{display:flex;gap:12px;border-radius:16px;padding:12px 14px;background:#f6f7ff;border-left:6px solid #9aa3d9}
+.din.lo{background:#fff1f3;border-color:#ef476f}.din.mid{background:#fff8e6;border-color:#ffb703}.din.hi{background:#ebfff7;border-color:#06d6a0}
+.dic{font-size:28px;line-height:1}.din h4{margin:0 0 3px;color:#1d1b3a!important}.din p{margin:0 0 6px;font-size:14px;color:#444;line-height:1.45}
+.dgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.dpanel{background:#fff;border:1px solid #e6e8f7;border-radius:18px;padding:4px 16px 12px;box-shadow:0 4px 14px rgba(30,30,80,.05)}
+.dsvg{width:100%;height:auto}.dsvg text{font-size:10px;fill:#8a8db5;text-anchor:middle;font-family:var(--fb)}.dsvg .ax{stroke:#dde}
+.cA{fill:#4361ee;background:#4361ee}.cB{fill:#f72585;background:#f72585}
+.dleg{font-size:12px;color:#666}.dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+.dscroll{overflow:auto;max-height:520px;border-radius:16px;border:1px solid #e3e6f5;background:#fff}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab th{position:sticky;top:0;z-index:1;background:#2b2d6e;color:#fff;padding:9px 8px;text-align:left;white-space:nowrap;cursor:pointer;font-weight:700}.dtab th.on{background:#4361ee}
+.dtab td{padding:7px 8px;border-bottom:1px solid #f0f1fa}.dtab tr{cursor:pointer}.dtab tr:hover td:not(.hm){background:#fff9e0}.dtab tr.sel td:not(.hm){background:#fff3c4}.dtab tr.sel td:first-child{box-shadow:inset 4px 0 #ffb703}
+.dtab tr.idle td{color:#9a9ab0}
+.dtab td.hm{text-align:center;font-weight:800;min-width:62px}.hm.hi{background:#c9f7e6;color:#06624b}.hm.mid{background:#ffefc2;color:#7a5200}.hm.lo{background:#ffd1da;color:#9b0026}.hm.na{background:#f7f7fb}
+.dst{display:inline-block;white-space:nowrap;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:#eef}
+.dst.s-help{background:#ffe0e6;color:#b00020}.dst.s-star{background:#fff1b8;color:#7a5200}.dst.s-ok{background:#d8fff2;color:#06805f}.dst.s-prac{background:#fff3d0;color:#8a5a00}.dst.s-sleep,.dst.s-none,.dst.s-idle{background:#eceef6;color:#666}
+.pct{font-weight:800;border-radius:999px;padding:1px 8px}.pct.hi{background:#d8fff2;color:#06805f}.pct.mid{background:#fff3d0;color:#8a5a00}.pct.lo{background:#ffe0e0;color:#b00020}.pct.na{color:#aaa}
+.tup{color:#06a77d;font-size:12px}.tdn{color:#ef476f;font-size:12px}
+.dspark{width:70px;height:22px}.dspark polyline{fill:none;stroke:#7209b7;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dwho{position:relative;background:linear-gradient(135deg,#fffdf3,#fff);border:2px solid #ffd60a;border-radius:20px;padding:14px 18px;margin:14px 0;box-shadow:0 10px 30px rgba(255,183,3,.15)}
+.dwhead{display:flex;gap:14px;align-items:center}.dwhead h3{margin:0 0 4px!important}.dwhead h3 small{font-size:14px;color:#888}
+.dav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#4361ee,#f72585);color:#fff;font-family:var(--fh);font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.dtips{margin:0;padding-left:20px;line-height:1.55;font-size:15px}
+.dbarrow{display:grid;grid-template-columns:minmax(90px,1.1fr) 2fr auto auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.dbarrow i{display:block;height:12px;border-radius:6px;background:#f72585;min-width:2px}.dbarrow i.hi{background:linear-gradient(90deg,#06d6a0,#06a77d)}.dbarrow i.mid{background:linear-gradient(90deg,#ffd166,#ffb703)}.dbarrow i.lo{background:linear-gradient(90deg,#ff8fa3,#ef476f)}.dbarrow i.na{background:#ddd}
+.dbarrow small{color:#999;font-size:11px}
 .dsm{font-size:12px;color:#666}
+@media (max-width:700px){.dgrid2{grid-template-columns:1fr}#dq{min-width:0;width:100%}}
 #whoami #tback{background:#e0e7ff;color:#3a0ca3}
-</style>
+:root{--fb:"Nunito","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;--fh:"Fredoka","Nunito","Segoe UI Rounded",system-ui,sans-serif}body{font-weight:600}button,input,select,textarea{font-family:inherit}h1,h2,h3,.btn,nav button,.gsub button,#gsub button,.act,.chip,.lgbox h2{font-family:var(--fh);font-weight:600;letter-spacing:.01em}h1{font-weight:700}b,strong{font-weight:800}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body class="locked">
 <header>
@@ -811,68 +840,175 @@ const _recFinish = recFinish; recFinish = function () {
   return r;
 };
 
-// ---------- V5: teacher dashboard ----------
-let DD = null, DF = { cls: '', days: 7, who: null };
+// ---------- V6: smart teacher dashboard ----------
+let DD = null, DM = null, DF = { cls: '', days: 7, who: null, st: '', q: '', sort: 'status', dir: 1 };
 function loadDash(code) {
   const el = $('#tdash');
-  if (!MONON) { el.innerHTML = '<div class="dnote">📊 Student progress will appear here as soon as the Google approval for the monitoring sheet is finished.</div>'; return; }
+  if (!MONON) { el.innerHTML = '<div class="dnote">📊 Student progress will appear here once the monitoring sheet is connected.</div>'; return; }
   el.innerHTML = '<div class="dnote">⏳ Loading student results…</div>';
   fetch(MON_URL + '?key=' + encodeURIComponent(code) + '&t=' + Date.now()).then(r => r.json()).then(d => {
     if (!d.ok) { el.innerHTML = '<div class="dnote">⚠️ Could not open the results (check the teacher code).</div>'; return; }
     DD = d; drawDash();
-  }).catch(() => { el.innerHTML = '<div class="dnote">⚠️ Could not reach the results sheet. Check the internet connection and press Refresh.</div><button class="btn sm" onclick="loadDash(\'' + code.replace(/'/g, '') + '\')">🔄 Refresh</button>'; });
+  }).catch(() => { el.innerHTML = '<div class="dnote">⚠️ Could not reach the results sheet. Check the internet connection.</div><button class="btn sm" onclick="loadDash(TCODE_())">🔄 Try again</button> <button class="btn sm alt" onclick="dashSample()">👀 Preview with sample data</button>'; });
 }
-const dEsc = s => String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-const dAgo = t => { if (!t) return '—'; const m = (Date.now() - t) / 60000; if (m < 60) return Math.max(1, Math.round(m)) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago'; const dd = Math.round(m / 1440); return dd === 1 ? 'yesterday' : dd + ' days ago'; };
-const dDate = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function drawDash() {
-  const el = $('#tdash'), nk = s => String(s).toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, '');
-  const since = DF.days ? Date.now() - DF.days * 864e5 : 0;
-  // rows: [time, student, class, type, activity, section, score, total, pct, stars, minutes, detail]
-  const rows = DD.rows.filter(r => r[3] !== 'test' && r[2] !== '?' && r[0] >= since && (!DF.cls || r[2] === DF.cls));
-  const roster = DD.roster.filter(r => !DF.cls || r[0] === DF.cls);
-  const S = {}; roster.forEach(([c, n]) => S[nk(n)] = { n, c, last: 0, min: 0, acts: 0, pcts: [], stars: 0, say: [0, 0], days: new Set() });
+const TCODE_ = () => sessionStorage.getItem('g3teach') || '';
+const dEsc = s => String(s == null ? '' : s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+const dAgo = t => { if (!t) return 'never'; const m = (Date.now() - t) / 60000; if (m < 60) return Math.max(1, Math.round(m)) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago'; const d = Math.round(m / 1440); return d === 1 ? 'yesterday' : d + ' days ago'; };
+const dDate = t => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const dAvg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+const dJs = s => dEsc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+const dNk = s => String(s).toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, '');
+const dLvl = v => v == null ? 'na' : v >= 80 ? 'hi' : v >= 60 ? 'mid' : 'lo';
+const dPc = v => v == null ? '<span class="pct na">—</span>' : `<span class="pct ${dLvl(v)}">${v}%</span>`;
+const AREAS = ['Vocabulary', 'Spelling', 'Grammar', 'Speaking'];
+const AREA_IC = { Vocabulary: '📘', Spelling: '🔤', Grammar: '📚', Speaking: '🗣️' };
+function dArea(r) { if (r[3] === 'sayit') return 'Speaking'; if (r[5] === 'Grammar') return 'Grammar'; const a = String(r[4]); if (/Spell|Sound Sort|Detective/.test(a)) return 'Spelling'; if (/Meaning|Gap|Vocabulary/.test(a)) return 'Vocabulary'; return 'Other'; }
+function dVal(r) { if (r[3] === 'sayit') return +r[6] ? 100 : 0; if (r[8] !== '' && r[8] != null) return +r[8]; if (r[9] !== '' && r[9] != null) return Math.round(+r[9] / 3 * 100); return null; }
+const ST = { help: ['🔴', 'Needs help', 0], star: ['⭐', 'Star', 4], ok: ['🟢', 'On track', 3], prac: ['🟡', 'Keep practising', 2], sleep: ['💤', 'Inactive 7+ days', 1], idle: ['⏸️', 'Not this period', 2], none: ['⚪', 'Not started', 1] };
+function dModel() {
+  const now = Date.now(), span = DF.days ? DF.days * 864e5 : 0, since = span ? now - span : 0;
+  const all = DD.rows.filter(r => r[3] !== 'test' && r[2] !== '?' && (!DF.cls || r[2] === DF.cls));
+  const rows = all.filter(r => r[0] >= since), prev = span ? all.filter(r => r[0] >= since - span && r[0] < since) : [];
+  const S = {}, mk = (n, c) => ({ n, c, k: dNk(n), last: 0, ever: 0, min: 0, acts: 0, res: [], say: [0, 0], days: new Set(), miss: {} });
+  DD.roster.filter(r => !DF.cls || r[0] === DF.cls).forEach(([c, n]) => S[dNk(n)] = mk(n, c));
+  all.forEach(r => { const s = S[dNk(r[1])] || (S[dNk(r[1])] = mk(r[1], r[2])); s.ever = Math.max(s.ever, r[0]); });
   rows.forEach(r => {
-    const s = S[nk(r[1])] || (S[nk(r[1])] = { n: r[1], c: r[2], last: 0, min: 0, acts: 0, pcts: [], stars: 0, say: [0, 0], days: new Set() });
-    s.last = Math.max(s.last, r[0]); s.days.add(new Date(r[0]).toDateString());
-    if (r[3] === 'time') s.min += +r[10] || 0;
-    if (r[3] === 'practice' || r[3] === 'game') { s.acts++; if (r[8] !== '') s.pcts.push(+r[8]); s.stars += +r[9] || 0; }
-    if (r[3] === 'sayit') { s.say[1]++; s.say[0] += +r[6] || 0; }
+    const s = S[dNk(r[1])]; s.last = Math.max(s.last, r[0]); s.days.add(new Date(r[0]).toDateString());
+    if (r[3] === 'time') { s.min += +r[10] || 0; return; }
+    if (r[3] === 'practice' || r[3] === 'game') s.acts++;
+    if (r[3] === 'sayit') { s.say[1]++; s.say[0] += +r[6] ? 1 : 0; }
+    const v = dVal(r); if (v != null) s.res.push({ t: r[0], v, a: dArea(r), act: r[4] });
+    const m = String(r[11] || '').match(/Missed: (.*?)(\.|$)/); if (m) m[1].split(', ').forEach(w => { w = w.trim(); if (w) s.miss[w] = (s.miss[w] || 0) + 1; });
   });
-  const list = Object.values(S).sort((a, b) => b.last - a.last || a.n.localeCompare(b.n));
-  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
-  const active = list.filter(s => s.last).length, allP = list.flatMap(s => s.pcts), totMin = Math.round(list.reduce((x, s) => x + s.min, 0));
-  const sayT = list.reduce((x, s) => [x[0] + s.say[0], x[1] + s.say[1]], [0, 0]);
-  // weak areas
-  const miss = {}; rows.forEach(r => { const m = String(r[11] || '').match(/Missed: (.*?)(\.|$)/); if (m) m[1].split(', ').forEach(w => { w = w.trim(); if (w) miss[w] = (miss[w] || 0) + 1; }); });
-  const sayMiss = {}; rows.filter(r => r[3] === 'sayit' && +r[6] === 0).forEach(r => sayMiss[r[4]] = (sayMiss[r[4]] || 0) + 1);
-  const act = {}; rows.filter(r => (r[3] === 'practice' || r[3] === 'game') && r[8] !== '').forEach(r => { (act[r[4]] = act[r[4]] || []).push(+r[8]); });
-  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
-  const pc = v => v == null ? '—' : `<span class="pct ${v >= 80 ? 'hi' : v >= 50 ? 'mid' : 'lo'}">${v}%</span>`;
-  const chip = (lab, on, fn) => `<button class="chip${on ? ' on' : ''}" onclick="${fn}">${lab}</button>`;
-  el.innerHTML = `
-  <div class="dbar">${chip('All classes', !DF.cls, "DF.cls='';drawDash()")}${chip('3A', DF.cls === '3A', "DF.cls='3A';drawDash()")}${chip('3B', DF.cls === '3B', "DF.cls='3B';drawDash()")}
-   <span class="dsep"></span>${chip('Today', DF.days === 1, 'DF.days=1;drawDash()')}${chip('7 days', DF.days === 7, 'DF.days=7;drawDash()')}${chip('30 days', DF.days === 30, 'DF.days=30;drawDash()')}${chip('All time', !DF.days, 'DF.days=0;drawDash()')}
-   <span class="dsep"></span><button class="btn sm" onclick="loadDash(sessionStorage.getItem('g3teach')||'')">🔄 Refresh</button> <button class="btn sm alt" onclick="dashCsv()">⬇ Excel</button> <a class="btn sm alt" href="${dEsc(DD.sheet)}" target="_blank" rel="noopener">📄 Google Sheet</a></div>
+  const list = Object.values(S);
+  list.forEach(s => {
+    s.res.sort((a, b) => a.t - b.t); const sc = s.res.filter(x => x.a !== 'Speaking').map(x => x.v);
+    s.avg = dAvg(sc); s.area = {}; AREAS.forEach(a => s.area[a] = dAvg(s.res.filter(x => x.a === a).map(x => x.v)));
+    const h = Math.floor(sc.length / 2); s.trend = sc.length >= 4 ? dAvg(sc.slice(h)) - dAvg(sc.slice(0, h)) : 0;
+    const rec = dAvg(sc.slice(-3));
+    s.st = !s.ever ? 'none' : now - s.ever > 7 * 864e5 ? 'sleep' : !s.last ? 'idle' : s.avg == null ? 'prac' : (s.avg < 60 || (rec != null && rec < 50)) ? 'help' : (s.avg >= 90 && s.acts >= 5) ? 'star' : s.avg >= 80 ? 'ok' : 'prac';
+  });
+  const res = list.flatMap(s => s.res), sc = res.filter(x => x.a !== 'Speaking').map(x => x.v);
+  const pRes = prev.map(dVal).filter(v => v != null);
+  const k = {
+    active: list.filter(s => s.last).length, n: list.length, min: Math.round(list.reduce((x, s) => x + s.min, 0)), acts: list.reduce((x, s) => x + s.acts, 0), avg: dAvg(sc),
+    say: res.filter(x => x.a === 'Speaking'), pMin: Math.round(prev.filter(r => r[3] === 'time').reduce((x, r) => x + (+r[10] || 0), 0)),
+    pActs: prev.filter(r => r[3] === 'practice' || r[3] === 'game').length, pAvg: dAvg(pRes), pActive: new Set(prev.map(r => dNk(r[1]))).size
+  };
+  const byAct = {}; res.forEach(x => (byAct[x.a + '|' + x.act] = byAct[x.a + '|' + x.act] || []).push(x.v));
+  const miss = {}; list.forEach(s => Object.entries(s.miss).forEach(([w, n]) => miss[w] = (miss[w] || 0) + n));
+  const sayMiss = {}; rows.filter(r => r[3] === 'sayit' && !+r[6]).forEach(r => sayMiss[r[4]] = (sayMiss[r[4]] || 0) + 1);
+  const hours = new Array(24).fill(0); rows.forEach(r => hours[new Date(r[0]).getHours()]++);
+  return { list, rows, res, k, byAct, miss, sayMiss, hours, since, span };
+}
+const dTop = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+const dNames = (a, n = 6) => a.slice(0, n).map(s => `<b>${dEsc(s.n)}</b>`).join(', ') + (a.length > n ? ` and ${a.length - n} more` : '');
+function dInsights(M) {
+  const L = M.list, out = [], add = (lv, ic, h, p, btn) => out.push({ lv, ic, h, p, btn });
+  const help = L.filter(s => s.st === 'help'), sleep = L.filter(s => s.st === 'sleep'), none = L.filter(s => s.st === 'none');
+  if (help.length) add('lo', '🆘', `${help.length} student${help.length > 1 ? 's need' : ' needs'} help`, `${dNames(help)} — average under 60% or the last activities went badly.`, `<button class="chip" onclick="DF.st='help';drawDash()">Show them</button>`);
+  if (none.length) add('mid', '🚪', `${none.length} student${none.length > 1 ? 's have' : ' has'} not started yet`, dNames(none, 8), `<button class="chip" onclick="dCopy('${dJs(none.map(s => s.n).join(', '))}',this)">📋 Copy names</button>`);
+  if (sleep.length) add('mid', '💤', `${sleep.length} student${sleep.length > 1 ? 's' : ''} inactive for over a week`, dNames(sleep), `<button class="chip" onclick="dCopy('${dJs(sleep.map(s => s.n).join(', '))}',this)">📋 Copy names</button>`);
+  const ar = AREAS.slice(0, 3).map(a => [a, dAvg(M.res.filter(x => x.a === a).map(x => x.v)), M.res.filter(x => x.a === a).length]).filter(x => x[2] >= 3).sort((a, b) => a[1] - b[1]);
+  if (ar.length) {
+    const [a, v] = ar[0], acts = Object.entries(M.byAct).filter(([k2]) => k2.startsWith(a + '|')).map(([k2, vs]) => [k2.split('|')[1], dAvg(vs), vs.length]).filter(x => x[2] >= 2).sort((x, y) => x[1] - y[1]);
+    add(dLvl(v), '🎯', `Weakest area: ${AREA_IC[a]} ${a} (${v}%)`, acts.length ? `Hardest: <b>${dEsc(acts[0][0])}</b> (${acts[0][1]}%). Reteach it in class, then ask the students to repeat that activity.` : 'Review this area in class.');
+    if (ar.length > 1) { const b = ar[ar.length - 1]; add('hi', '💪', `Strongest area: ${AREA_IC[b[0]]} ${b[0]} (${b[1]}%)`, 'The class is doing well here — fewer reminders needed.'); }
+  }
+  const mw = dTop(M.miss, 6); if (mw.length) add('mid', '🧩', 'Words and rules to review', mw.map(([w, n]) => `${dEsc(w)} <small>×${n}</small>`).join(' · '));
+  const sw = dTop(M.sayMiss, 4), sy = M.k.say; if (sy.length >= 3) add(dLvl(dAvg(sy.map(x => x.v))), '🗣️', `Pronunciation: ${dAvg(sy.map(x => x.v))}% said correctly (${sy.length} tries)`, sw.length ? 'Practise aloud together: ' + sw.map(([w]) => `<b>${dEsc(w)}</b>`).join(', ') : 'No problem words yet.');
+  const stars = L.filter(s => s.avg != null && s.res.length >= 3).sort((a, b) => b.avg - a.avg || b.acts - a.acts).slice(0, 3);
+  if (stars.length) add('hi', '🏆', 'Top learners', stars.map(s => `${dEsc(s.n)} ${dPc(s.avg)}`).join(' &nbsp; '));
+  const up = L.filter(s => s.trend >= 15).sort((a, b) => b.trend - a.trend); if (up.length) add('hi', '🚀', 'Most improved', up.slice(0, 4).map(s => `${dEsc(s.n)} <small>+${s.trend}</small>`).join(' · '));
+  if (M.span && (M.k.min || M.k.pMin)) { const d = M.k.pMin ? Math.round((M.k.min - M.k.pMin) / M.k.pMin * 100) : 100; add(d >= 0 ? 'hi' : 'mid', d >= 0 ? '📈' : '📉', `Practice time ${d >= 0 ? 'up' : 'down'} ${Math.abs(d)}%`, `${M.k.min} minutes this period vs ${M.k.pMin} the period before.`); }
+  if (!DF.cls) { const cs = ['3A', '3B'].map(c => { const ss = L.filter(s => s.c === c); return [c, dAvg(ss.flatMap(s => s.res.filter(x => x.a !== 'Speaking').map(x => x.v))), ss.filter(s => s.last).length, ss.length]; }); if (cs.some(c => c[1] != null)) add('na', '🏫', 'Class comparison', cs.map(([c, v, a, n]) => `<b>${c}</b>: ${dPc(v)} · ${a}/${n} active`).join(' &nbsp;&nbsp; ')); }
+  const hr = M.hours.indexOf(Math.max(...M.hours)); if (M.hours[hr] >= 3) add('na', '⏰', `Busiest time: around ${new Date(2000, 0, 1, hr).toLocaleTimeString([], { hour: 'numeric' })}`, 'A good time to send reminders or homework.');
+  return out;
+}
+function dCopy(t, b) { try { navigator.clipboard.writeText(t); b.textContent = '✅ Copied'; } catch (e) { prompt('Copy:', t); } }
+function dChartDays(M) {
+  const n = DF.days === 1 ? 24 : Math.min(DF.days || 30, 30), W = 560, H = 150, bw = W / n, hourly = DF.days === 1;
+  const keyOf = t => hourly ? new Date(t).getHours() : Math.floor((Date.now() - t) / 864e5);
+  const bins = Array.from({ length: n }, () => ({ A: 0, B: 0 }));
+  M.rows.filter(r => r[3] === 'time').forEach(r => { let i = keyOf(r[0]); if (!hourly) i = n - 1 - i; if (i >= 0 && i < n) bins[i][r[2] === '3B' ? 'B' : 'A'] += +r[10] || 0; });
+  const mx = Math.max(5, ...bins.map(b => b.A + b.B)), y = v => v / mx * (H - 22);
+  const lab = i => hourly ? (i % 3 ? '' : i) : (() => { const d = new Date(Date.now() - (n - 1 - i) * 864e5); return n <= 7 ? d.toLocaleDateString([], { weekday: 'short' }) : (i % 5 ? '' : d.getDate()); })();
+  return `<svg viewBox="0 0 ${W} ${H + 16}" class="dsvg">${bins.map((b, i) => `<g><title>${Math.round(b.A + b.B)} min</title><rect x="${i * bw + 2}" y="${H - y(b.A) - y(b.B)}" width="${bw - 4}" height="${y(b.B)}" rx="3" class="cB"/><rect x="${i * bw + 2}" y="${H - y(b.A)}" width="${bw - 4}" height="${y(b.A)}" rx="3" class="cA"/><text x="${i * bw + bw / 2}" y="${H + 13}">${lab(i)}</text></g>`).join('')}<line x1="0" x2="${W}" y1="${H}" y2="${H}" class="ax"/></svg>`;
+}
+function dChartAreas(M) {
+  return AREAS.map(a => { const v = dAvg(M.res.filter(x => x.a === a).map(x => x.v)), n = M.res.filter(x => x.a === a).length;
+    return `<div class="dbarrow"><span>${AREA_IC[a]} ${a}</span><i class="${dLvl(v)}" style="width:${v || 0}%"></i><b>${v == null ? '—' : v + '%'}</b><small>${n} results</small></div>`; }).join('');
+}
+const dSpark = s => { const v = s.res.filter(x => x.a !== 'Speaking').slice(-10).map(x => x.v); if (v.length < 2) return ''; const w = 70, h = 22; return `<svg class="dspark" viewBox="0 0 ${w} ${h}"><polyline points="${v.map((x, i) => `${i * w / (v.length - 1)},${h - 2 - x / 100 * (h - 4)}`).join(' ')}"/></svg>`; };
+const dTrend = t => t >= 10 ? '<span class="tup">▲</span>' : t <= -10 ? '<span class="tdn">▼</span>' : '';
+const dDelta = (a, b, pct) => (!DF.days || b == null || a == null) ? '' : (d => `<em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d)}${pct ? ' pts' : ''}</em>`)(a - b);
+function drawDash() {
+  const el = $('#tdash'); DM = dModel(); const M = DM, K = M.k, chip = (l, on, f) => `<button class="chip${on ? ' on' : ''}" onclick="${f}">${l}</button>`;
+  const say = K.say.length ? Math.round(K.say.filter(x => x.v).length / K.say.length * 100) : null, ins = dInsights(M);
+  el.innerHTML = `${DD.sample ? '<div class="dsample">👀 Sample data — for preview only. <button class="chip" onclick="loadDash(TCODE_())">Back to real results</button></div>' : ''}
+  <div class="dbar"><span class="dlbl">Class</span>${chip('All', !DF.cls, "DF.cls='';drawDash()")}${chip('3A', DF.cls === '3A', "DF.cls='3A';drawDash()")}${chip('3B', DF.cls === '3B', "DF.cls='3B';drawDash()")}
+   <span class="dlbl">Period</span>${[[1, 'Today'], [7, '7 days'], [30, '30 days'], [0, 'All time']].map(([d, l]) => chip(l, DF.days === d, `DF.days=${d};drawDash()`)).join('')}
+   <span class="dgrow"></span><button class="btn sm" onclick="loadDash(TCODE_())">🔄 Refresh</button><button class="btn sm alt" onclick="dashCsv()">⬇ Excel</button>${DD.sheet ? `<a class="btn sm alt" href="${dEsc(DD.sheet)}" target="_blank" rel="noopener">📄 Sheet</a>` : ''}${DD.sample ? '' : '<button class="btn sm alt" onclick="dashSample()">👀 Sample</button>'}</div>
   <div class="dcards">
-   <div class="dcard"><b>${active} / ${list.length}</b><span>students active</span></div>
-   <div class="dcard"><b>${totMin}</b><span>minutes of practice</span></div>
-   <div class="dcard"><b>${list.reduce((x, s) => x + s.acts, 0)}</b><span>activities finished</span></div>
-   <div class="dcard"><b>${pc(avg(allP))}</b><span>average score</span></div>
-   <div class="dcard"><b>${sayT[1] ? pc(Math.round(100 * sayT[0] / sayT[1])) : '—'}</b><span>“Say it” correct (${sayT[1]} tries)</span></div>
+   <div class="dcard c1"><i>👥</i><b>${K.active}<small>/${K.n}</small></b><span>students active</span>${dDelta(K.active, K.pActive)}</div>
+   <div class="dcard c2"><i>⏱️</i><b>${K.min}</b><span>minutes practised</span>${dDelta(K.min, K.pMin)}</div>
+   <div class="dcard c3"><i>✅</i><b>${K.acts}</b><span>activities finished</span>${dDelta(K.acts, K.pActs)}</div>
+   <div class="dcard c4"><i>🎯</i><b>${K.avg == null ? '—' : K.avg + '%'}</b><span>average score</span>${dDelta(K.avg, K.pAvg, 1)}</div>
+   <div class="dcard c5"><i>🗣️</i><b>${say == null ? '—' : say + '%'}</b><span>“Say it” correct</span></div>
   </div>
-  <h3>👥 Students</h3>
-  <div class="dscroll"><table class="dtab"><tr><th>Student</th><th>Class</th><th>Last active</th><th>Days</th><th>Minutes</th><th>Activities</th><th>Average</th><th>⭐</th><th>Say it</th></tr>
-  ${list.map(s => `<tr class="${!s.last ? 'idle' : ''}" onclick="DF.who='${dEsc(nk(s.n))}';drawDash()"><td><b>${dEsc(s.n)}</b>${!s.last ? ' <span class="dtag">not started</span>' : ''}</td><td>${dEsc(s.c)}</td><td>${dAgo(s.last)}</td><td>${s.days.size}</td><td>${Math.round(s.min)}</td><td>${s.acts}</td><td>${pc(avg(s.pcts))}</td><td>${s.stars}</td><td>${s.say[1] ? s.say[0] + '/' + s.say[1] : '—'}</td></tr>`).join('')}
-  </table></div>
-  ${DF.who ? (() => { const s = S[DF.who]; if (!s) return ''; const mine = rows.filter(r => nk(r[1]) === DF.who && r[3] !== 'time').sort((a, b) => b[0] - a[0]).slice(0, 40);
-    return `<div class="dwho"><button class="recx" onclick="DF.who=null;drawDash()">✕</button><h3>📋 ${dEsc(s.n)} — ${dEsc(s.c)}</h3>${mine.length ? `<table class="dtab"><tr><th>When</th><th>Activity</th><th>Part</th><th>Score</th><th>⭐</th><th>Notes</th></tr>${mine.map(r => `<tr><td>${dDate(r[0])}</td><td>${dEsc(r[4])}</td><td>${dEsc(r[5])}</td><td>${r[3] === 'sayit' ? (+r[6] ? '✅' : '🔁') : dEsc(r[6]) + (r[7] ? ' / ' + r[7] : '')} ${r[8] !== '' ? pc(+r[8]) : ''}</td><td>${r[9] === '' ? '' : '⭐'.repeat(+r[9])}</td><td class="dsm">${dEsc(r[11])}</td></tr>`).join('')}</table>` : '<p>No activity in this period.</p>'}</div>`; })() : ''}
+  <h3>🧠 Smart insights</h3>
+  <div class="dins">${ins.length ? ins.map(x => `<div class="din ${x.lv}"><div class="dic">${x.ic}</div><div><h4>${x.h}</h4><p>${x.p}</p>${x.btn || ''}</div></div>`).join('') : '<div class="din na"><div class="dic">🌱</div><div><h4>No results yet in this period</h4><p>Insights appear automatically as students practise. Try “All time”, or press 👀 Sample to see a preview.</p></div></div>'}</div>
+  <div class="dgrid2"><div class="dpanel"><h3>📅 Practice minutes ${DF.days === 1 ? 'by hour' : 'by day'}</h3>${dChartDays(M)}${!DF.cls ? '<div class="dleg"><i class="cA"></i>3A <i class="cB"></i>3B</div>' : ''}</div>
+   <div class="dpanel"><h3>🧩 Skill areas</h3>${dChartAreas(M)}</div></div>
+  <h3>👥 Students <small class="dsm">— click a student for details, click a heading to sort</small></h3>
+  <div class="dbar">${chip('All', !DF.st, "DF.st='';drawTable()")}${Object.entries(ST).map(([k2, v]) => chip(`${v[0]} ${v[1]} <b>${M.list.filter(s => s.st === k2).length}</b>`, DF.st === k2, `DF.st='${k2}';drawTable()`)).join('')}
+   <input id="dq" placeholder="🔍 Search a name" value="${dEsc(DF.q)}" oninput="DF.q=this.value;drawTable()"></div>
+  <div id="dtbl"></div><div id="dwho"></div>
   <div class="dgrid">
-   <div><h3>🧩 Most-missed words & grammar</h3>${top(miss, 12).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i style="width:${Math.min(100, n * 12)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No mistakes recorded yet.</p>'}</div>
-   <div><h3>🗣️ Hardest words to say</h3>${top(sayMiss, 10).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i style="width:${Math.min(100, n * 15)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No “Say it” tries yet.</p>'}</div>
-   <div><h3>📉 Activities by average score</h3>${Object.entries(act).map(([a, v]) => [a, avg(v), v.length]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(([a, v, n]) => `<div class="dbarrow"><span>${dEsc(a)}</span><i class="${v >= 80 ? 'hi' : v >= 50 ? 'mid' : 'lo'}" style="width:${v}%"></i><b>${v}%</b><small>×${n}</small></div>`).join('') || '<p class="dsm">No activities yet.</p>'}</div>
+   <div class="dpanel"><h3>🧩 Most-missed words & rules</h3>${dTop(M.miss, 10).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i class="lo" style="width:${Math.min(100, n * 12)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No mistakes recorded yet.</p>'}</div>
+   <div class="dpanel"><h3>🗣️ Hardest words to say</h3>${dTop(M.sayMiss, 10).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i class="mid" style="width:${Math.min(100, n * 15)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No “Say it” tries yet.</p>'}</div>
+   <div class="dpanel"><h3>📉 Activities by average score</h3>${Object.entries(M.byAct).filter(([a]) => !a.startsWith('Speaking|')).map(([a, v]) => [a.split('|')[1], dAvg(v), v.length]).sort((a, b) => a[1] - b[1]).slice(0, 10).map(([a, v, n]) => `<div class="dbarrow"><span>${dEsc(a)}</span><i class="${dLvl(v)}" style="width:${v}%"></i><b>${v}%</b><small>×${n}</small></div>`).join('') || '<p class="dsm">No activities yet.</p>'}</div>
   </div>
-  <p class="dsm">Results are saved in your private Google Sheet “Grade 3 Lab - Student Monitoring”. Click a student to see his recent work. Times are counted only while the student is using the lab.</p>`;
+  <p class="dsm">Results are saved in your private Google Sheet. Time counts only while a student is actively using the lab. 🟢 80%+ · 🟡 60–79% · 🔴 under 60% or a bad recent run · ⭐ 90%+ with 5+ activities.</p>`;
+  drawTable(); drawWho();
+}
+function drawTable() {
+  const M = DM, q = dNk(DF.q), key = { status: s => ST[s.st][2] * 1000 + (s.avg || 0), name: s => s.n, last: s => -s.last, min: s => -s.min, acts: s => -s.acts, avg: s => s.avg == null ? 999 : s.avg };
+  AREAS.forEach(a => key[a] = s => s.area[a] == null ? 999 : s.area[a]);
+  const f = key[DF.sort] || key.status, list = M.list.filter(s => (!DF.st || s.st === DF.st) && (!q || s.k.includes(q))).sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : a.n.localeCompare(b.n)) * DF.dir; });
+  const th = (k2, l) => `<th onclick="DF.dir=DF.sort==='${k2}'?-DF.dir:1;DF.sort='${k2}';drawTable()" class="${DF.sort === k2 ? 'on' : ''}">${l}${DF.sort === k2 ? (DF.dir > 0 ? ' ▴' : ' ▾') : ''}</th>`;
+  $('#dtbl').innerHTML = `<div class="dscroll"><table class="dtab"><tr>${th('name', 'Student')}${th('status', 'Status')}${th('last', 'Last active')}${th('min', 'Min')}${th('acts', 'Acts')}${th('avg', 'Average')}${AREAS.map(a => th(a, AREA_IC[a] + ' ' + a)).join('')}<th>Progress</th></tr>
+  ${list.map(s => `<tr class="${s.st === 'none' ? 'idle' : ''}${DF.who === s.k ? ' sel' : ''}" onclick="DF.who='${dEsc(s.k)}';drawWho();document.getElementById('dwho').scrollIntoView({behavior:'smooth',block:'nearest'})"><td><b>${dEsc(s.n)}</b> <small class="dsm">${dEsc(s.c)}</small></td><td><span class="dst s-${s.st}">${ST[s.st][0]} ${ST[s.st][1]}</span></td><td>${dAgo(s.last || s.ever)}</td><td>${Math.round(s.min)}</td><td>${s.acts}</td><td>${dPc(s.avg)} ${dTrend(s.trend)}</td>${AREAS.map(a => `<td class="hm ${dLvl(s.area[a])}">${s.area[a] == null ? '' : s.area[a]}</td>`).join('')}<td>${dSpark(s)}</td></tr>`).join('') || '<tr><td colspan="11">No students match.</td></tr>'}</table></div>`;
+}
+function drawWho() {
+  const box = $('#dwho'), s = DM.list.find(x => x.k === DF.who); if (!s) { box.innerHTML = ''; return; }
+  const mine = DM.rows.filter(r => dNk(r[1]) === s.k && r[3] !== 'time').sort((a, b) => b[0] - a[0]).slice(0, 25);
+  const ar = AREAS.filter(a => s.area[a] != null).sort((a, b) => s.area[a] - s.area[b]), weak = ar.filter(a => s.area[a] < 70), strong = ar.filter(a => s.area[a] >= 85);
+  const tips = []; if (s.st === 'none') tips.push('Has not signed in yet — check that he has his card and password.');
+  if (s.st === 'sleep') tips.push('Has not practised for over a week — a short reminder could help.');
+  weak.forEach(a => tips.push(`${AREA_IC[a]} ${a} is weak (${s.area[a]}%). Suggest: ${{ Vocabulary: 'Meaning Match and Fill the Gap', Spelling: 'Listen & Spell and Spelling Detective', Grammar: 'Grammar Practice on the missed rules', Speaking: '🎤 Say it in the dictionaries' }[a]}.`));
+  const mw = dTop(s.miss, 8); if (mw.length) tips.push('Review: ' + mw.map(([w]) => `<b>${dEsc(w)}</b>`).join(', ') + '.');
+  if (!tips.length && s.avg != null) tips.push('Doing well — encourage harder levels in the games.');
+  box.innerHTML = `<div class="dwho"><button class="recx" onclick="DF.who=null;drawWho();drawTable()">✕</button>
+  <div class="dwhead"><div class="dav">${dEsc(s.n[0])}</div><div><h3>${dEsc(s.n)} <small>${dEsc(s.c)}</small></h3><span class="dst s-${s.st}">${ST[s.st][0]} ${ST[s.st][1]}</span> <span class="dsm">Last active ${dAgo(s.last || s.ever)} · ${s.days.size} day(s) · ${Math.round(s.min)} min · ${s.acts} activities</span></div></div>
+  <div class="dgrid2"><div><h4>Skills</h4>${AREAS.map(a => `<div class="dbarrow"><span>${AREA_IC[a]} ${a}</span><i class="${dLvl(s.area[a])}" style="width:${s.area[a] || 0}%"></i><b>${s.area[a] == null ? '—' : s.area[a] + '%'}</b><small></small></div>`).join('')}${strong.length ? `<p class="dsm">💪 Strong in ${strong.join(', ')}</p>` : ''}</div>
+   <div><h4>💡 What to do next</h4><ul class="dtips">${tips.map(t => `<li>${t}</li>`).join('') || '<li>No results yet in this period.</li>'}</ul></div></div>
+  ${mine.length ? `<h4>Recent work</h4><div class="dscroll" style="max-height:300px"><table class="dtab"><tr><th>When</th><th>Activity</th><th>Area</th><th>Result</th><th>⭐</th><th>Notes</th></tr>${mine.map(r => `<tr><td>${dDate(r[0])}</td><td>${dEsc(r[4])}</td><td>${AREA_IC[dArea(r)] || ''} ${dArea(r)}</td><td>${r[3] === 'sayit' ? (+r[6] ? '✅' : '🔁') : (r[7] ? dEsc(r[6]) + '/' + dEsc(r[7]) + ' ' : '') + dPc(dVal(r))}</td><td>${r[9] === '' ? '' : '⭐'.repeat(+r[9])}</td><td class="dsm">${dEsc(r[11])}</td></tr>`).join('')}</table></div>` : '<p class="dsm">No activity in this period.</p>'}</div>`;
+}
+function dashSample() {
+  const roster = (DD && DD.roster && DD.roster.length) ? DD.roster : [['3A', 'Student One'], ['3B', 'Student Two']], rows = [], now = Date.now();
+  const acts = [['practice', 'Meaning Match', 'Practice'], ['practice', 'Listen & Spell', 'Practice'], ['practice', 'Fill the Gap', 'Practice'], ['practice', 'Spelling Detective', 'Practice'], ['practice', 'Sound Sort', 'Practice'], ['practice', 'Possessive Nouns', 'Grammar'], ['practice', 'Action Verbs', 'Grammar'], ['practice', 'Kinds of Nouns', 'Grammar'], ['practice', 'Past-Tense and Future-Tense Verbs', 'Grammar'], ['game', 'Grammar Race', 'Grammar']];
+  const words = ['weigh', 'field', 'stairs', 'teacher', 'smile', 'children', 'mice', 'Possessive Nouns', 'world', 'gray'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  roster.forEach(([c, n], i) => {
+    const skill = .35 + rnd() * .63, eng = rnd(); if (eng < .12) return; const lastDay = eng < .22 ? 9 + Math.floor(rnd() * 6) : 0;
+    for (let d = 20; d >= lastDay; d--) { if (rnd() > eng * .7) continue; const t0 = now - d * 864e5 - (2 + rnd() * 6) * 36e5;
+      rows.push([t0, n, c, 'time', 'Time on the lab', '', '', '', '', '', Math.round(5 + rnd() * 25), '']);
+      for (let j = 0; j < 1 + rnd() * 3; j++) { const a = acts[Math.floor(rnd() * acts.length)], tot = 8, sc = Math.max(0, Math.min(tot, Math.round(tot * (skill + (rnd() - .5) * .35 + (20 - d) * .006)))), p = Math.round(sc / tot * 100);
+        rows.push([t0 + j * 3e5, n, c, a[0], a[1], a[2], sc, tot, p, p >= 80 ? 3 : p >= 50 ? 2 : sc ? 1 : 0, '', p < 100 ? 'Missed: ' + words[Math.floor(rnd() * words.length)] : '']); }
+      if (rnd() < .5) { const w = words[Math.floor(rnd() * 6)], ok = rnd() < skill ? 1 : 0; rows.push([t0 + 2e5, n, c, 'sayit', w, 'Spelling', ok, 1, '', '', '', 'Heard: ' + w]); } }
+  });
+  DD = { ok: true, sample: true, sheet: DD && DD.sheet, roster, rows }; drawDash();
 }
 function dashCsv() {
   if (!DD) return; const head = ['Time', 'Student', 'Class', 'Type', 'Activity', 'Section', 'Score', 'Total', 'Percent', 'Stars', 'Minutes', 'Detail'];
