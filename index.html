@@ -241,6 +241,16 @@ body.locked #login:has(#tdash:not([hidden])){align-items:flex-start}
 .dsm{font-size:12px;color:#666}
 @media (max-width:700px){.dgrid2{grid-template-columns:1fr}#dq{min-width:0;width:100%}}
 #whoami #tback{background:#e0e7ff;color:#3a0ca3}
+/* V10 student progress report */
+.dpickbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:linear-gradient(135deg,#eef1ff,#fdf0ff);border-radius:18px;padding:10px 14px;margin:10px 0}
+.dpickbar b{font-family:var(--fh);font-weight:600;color:#3a0ca3;font-size:17px}
+#dpick{font:inherit;font-size:16px;border:2px solid #c9d2ff;border-radius:12px;padding:7px 12px;min-width:260px;background:#fff}
+.dmini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.dmini div{background:#fff;border:1px solid #eee4b0;border-radius:14px;padding:8px 10px;text-align:center}.dmini b{display:block;font-family:var(--fh);font-size:24px;color:#3a0ca3}.dmini span{font-size:12px;color:#666}
+.dprog .yl{text-anchor:end}.dprog .g80{stroke:#06d6a0;stroke-dasharray:4 4}.dprog .avgl{fill:none;stroke:#7209b7;stroke-width:2.5;stroke-linejoin:round;opacity:.75}
+.dleg .avgk{display:inline-block;width:16px;height:3px;background:#7209b7;border-radius:2px;vertical-align:middle}
+.dtab.dplain tr{cursor:default}.dtab.dplain th{cursor:default}
+@media print{body.printwho *{visibility:hidden!important}body.printwho #dwho,body.printwho #dwho *{visibility:visible!important}body.printwho #dwho{position:absolute;left:0;top:0;width:100%}body.printwho #login{position:static!important;background:#fff!important}body.printwho .dscroll{max-height:none!important;overflow:visible!important}body.printwho .recx{display:none!important}}
 :root{--fb:"Nunito","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;--fh:"Fredoka","Nunito","Segoe UI Rounded",system-ui,sans-serif}body{font-weight:600}button,input,select,textarea{font-family:inherit}h1,h2,h3,.btn,nav button,.gsub button,#gsub button,.act,.chip,.lgbox h2{font-family:var(--fh);font-weight:600;letter-spacing:.01em}h1{font-weight:700}b,strong{font-weight:800}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -1181,7 +1191,7 @@ function drawWho() {
 }
 function dashSample() {
   const roster = (DD && DD.roster && DD.roster.length) ? DD.roster : [['3A', 'Student One'], ['3B', 'Student Two']], rows = [], now = Date.now();
-  const acts = [['practice', 'Meaning Match', 'Practice'], ['practice', 'Listen & Spell', 'Practice'], ['practice', 'Fill the Gap', 'Practice'], ['practice', 'Spelling Detective', 'Practice'], ['practice', 'Sound Sort', 'Practice'], ['practice', 'Possessive Nouns', 'Grammar'], ['practice', 'Action Verbs', 'Grammar'], ['practice', 'Kinds of Nouns', 'Grammar'], ['practice', 'Past-Tense and Future-Tense Verbs', 'Grammar'], ['game', 'Grammar Race', 'Grammar']];
+  const acts = [['practice', 'Meaning Match', 'Practice'], ['practice', 'Listen & Spell', 'Practice'], ['practice', 'Fill the Gap', 'Practice'], ['practice', 'Spelling Detective', 'Practice'], ['practice', 'Sound Sort', 'Practice'], ['practice', 'Possessive Nouns', 'Grammar'], ['practice', 'Action Verbs', 'Grammar'], ['practice', 'Kinds of Nouns', 'Grammar'], ['practice', 'Past-Tense Verbs', 'Grammar'], ['practice', 'Combining Sentences', 'Grammar'], ['game', 'Grammar Race', 'Grammar']];
   const words = ['weigh', 'field', 'stairs', 'teacher', 'smile', 'children', 'mice', 'Possessive Nouns', 'world', 'gray'];
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   roster.forEach(([c, n], i) => {
@@ -1199,6 +1209,60 @@ function dashCsv() {
   const csv = '﻿' + [head].concat(DD.rows.map(r => [new Date(r[0]).toLocaleString()].concat(r.slice(1)))).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Grade 3 Lab - student results.csv'; a.click();
 }
+
+// ---------- V10: student progress report (pick a student by name, all-time progression) ----------
+const AREA_COL = { Vocabulary: '#4361ee', Spelling: '#f72585', Grammar: '#06a77d', Speaking: '#fb8500' };
+const _drawDash0 = drawDash;
+drawDash = function () {
+  _drawDash0();
+  const names = {}; DD.roster.forEach(([c, n]) => (names[c] = names[c] || []).push(n));
+  DD.rows.forEach(r => { if (r[3] !== 'test' && r[2] !== '?' && !(names[r[2]] || []).some(n => dNk(n) === dNk(r[1]))) (names[r[2]] = names[r[2]] || []).push(r[1]); });
+  const bar = document.createElement('div'); bar.className = 'dpickbar';
+  bar.innerHTML = `<b>👤 Student progress report</b><select id="dpick"><option value="">— choose a student by name —</option>${Object.keys(names).sort().map(c => `<optgroup label="${dEsc(c)}">${names[c].sort().map(n => `<option value="${dEsc(dNk(n))}"${DF.who === dNk(n) ? ' selected' : ''}>${dEsc(n)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn sm alt" id="dprintb" onclick="dPrint()"${DF.who ? '' : ' hidden'}>🖨 Print report</button>`;
+  bar.querySelector('select').onchange = e => { DF.who = e.target.value || null; drawDash(); if (DF.who) setTimeout(() => $('#dwho').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+  const cards = $('#tdash .dcards'); cards.parentNode.insertBefore(bar, cards);
+};
+function dPrint() { document.body.classList.add('printwho'); setTimeout(() => { window.print(); document.body.classList.remove('printwho'); }, 50); }
+const dWeek = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); };
+function dProgChart(res) {
+  const W = 680, H = 210, P = 30, n = res.length; if (n < 2) return '<p class="dsm">The chart appears after 2 or more results.</p>';
+  const x = i => P + i * (W - P - 10) / (n - 1), y = v => H - 22 - v / 100 * (H - 40);
+  const avg = res.map((r, i) => dAvg(res.slice(Math.max(0, i - 2), i + 1).map(z => z.v)));
+  let lab = '', lastDay = '', lx = -99;
+  res.forEach((r, i) => { const d = new Date(r.t).toLocaleDateString([], { day: 'numeric', month: 'short' }); if (d !== lastDay && (i === 0 || x(i) - lx > 55)) { lab += `<text x="${x(i)}" y="${H - 4}">${d}</text>`; lx = x(i); } lastDay = d; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="dsvg dprog">${[0, 50, 80, 100].map(v => `<line x1="${P}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" class="${v === 80 ? 'g80' : 'ax'}"/><text x="${P - 4}" y="${y(v) + 3}" class="yl">${v}</text>`).join('')}
+    <polyline class="avgl" points="${avg.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>${res.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.v)}" r="4.5" fill="${AREA_COL[r.a] || '#888'}"><title>${dEsc(r.act)} – ${r.v}% (${dDate(r.t)})</title></circle>`).join('')}${lab}</svg>
+    <div class="dleg">${Object.entries(AREA_COL).filter(([a]) => a !== 'Speaking').map(([a, c]) => `<i style="background:${c}"></i>${a}`).join('')} <i class="avgk"></i>average of last 3</div>`;
+}
+drawWho = function () {
+  const box = $('#dwho'), pk = $('#dpick'), pb = $('#dprintb'); if (pk) pk.value = DF.who || ''; if (pb) pb.hidden = !DF.who; if (!DF.who) { box.innerHTML = ''; return; }
+  const s = DM.list.find(x => x.k === DF.who) || { n: DF.who, c: '', st: 'none', miss: {}, area: {}, days: new Set(), min: 0, acts: 0, ever: 0, last: 0 };
+  const AR = DD.rows.filter(r => r[3] !== 'test' && dNk(r[1]) === DF.who).sort((a, b) => a[0] - b[0]);
+  const res = AR.map(r => ({ t: r[0], v: dVal(r), a: dArea(r), act: r[4], r })).filter(z => z.v != null);
+  const sc = res.filter(z => z.a !== 'Speaking'), mins = AR.filter(r => r[3] === 'time').reduce((x, r) => x + (+r[10] || 0), 0);
+  const acts = AR.filter(r => r[3] === 'practice' || r[3] === 'game').length, miss = {};
+  AR.forEach(r => { const m = String(r[11] || '').match(/Missed: (.*?)(\.|$)/); if (m) m[1].split(', ').forEach(w => { w = w.trim(); if (w) miss[w] = (miss[w] || 0) + 1; }); });
+  const areaRow = a => { const v = res.filter(z => z.a === a).map(z => z.v); if (!v.length) return `<tr><td>${AREA_IC[a]} ${a}</td><td colspan="4" class="dsm">no results yet</td></tr>`;
+    const f = dAvg(v.slice(0, 3)), l = dAvg(v.slice(-3)), d = l - f; return `<tr><td>${AREA_IC[a]} ${a}</td><td>${v.length}</td><td>${dPc(f)}</td><td>${dPc(l)}</td><td>${v.length < 4 ? '<span class="dsm">needs more results</span>' : d >= 5 ? `<span class="tup">▲ +${d}</span>` : d <= -5 ? `<span class="tdn">▼ ${d}</span>` : '• steady'}</td></tr>`; };
+  const wk = {}; AR.forEach(r => { const k = dWeek(r[0]), w = wk[k] = wk[k] || { d: new Set(), m: 0, a: 0, v: [], say: [0, 0] }; w.d.add(new Date(r[0]).toDateString()); if (r[3] === 'time') w.m += +r[10] || 0; if (r[3] === 'practice' || r[3] === 'game') w.a++; const v = dVal(r); if (v != null && r[3] !== 'sayit') w.v.push(v); if (r[3] === 'sayit') { w.say[1]++; w.say[0] += +r[6] ? 1 : 0; } });
+  const byA = {}; res.filter(z => z.a !== 'Speaking').forEach(z => (byA[z.act] = byA[z.act] || { a: z.a, v: [] }).v.push(z.v));
+  const ar = AREAS.filter(a => s.area[a] != null).sort((a, b) => s.area[a] - s.area[b]), weak = ar.filter(a => s.area[a] < 70);
+  const tips = []; if (!AR.length) tips.push('Has not signed in yet — check that he has his card and password.');
+  else if (Date.now() - AR[AR.length - 1][0] > 7 * 864e5) tips.push('Has not practised for over a week — a short reminder could help.');
+  weak.forEach(a => tips.push(`${AREA_IC[a]} ${a} is weak (${s.area[a]}%). Suggest: ${{ Vocabulary: 'Meaning Match and Fill the Gap', Spelling: 'Listen & Spell and Spelling Detective', Grammar: 'Grammar Practice on the missed lessons', Speaking: '🎤 Say it in the dictionaries' }[a]}.`));
+  const mw = dTop(miss, 8); if (mw.length) tips.push('Review: ' + mw.map(([w]) => `<b>${dEsc(w)}</b>`).join(', ') + '.');
+  if (!tips.length && sc.length) tips.push('Doing well — encourage harder levels in the games.');
+  box.innerHTML = `<div class="dwho"><button class="recx" onclick="DF.who=null;drawDash()">✕</button>
+  <div class="dwhead"><div class="dav">${dEsc(String(s.n)[0])}</div><div><h3>${dEsc(s.n)} <small>${dEsc(s.c)}</small></h3><span class="dst s-${s.st}">${ST[s.st][0]} ${ST[s.st][1]}</span>
+   <span class="dsm">${AR.length ? `First seen ${dDate(AR[0][0])} · last active ${dAgo(AR[AR.length - 1][0])}` : 'No activity yet'}</span></div></div>
+  <div class="dmini"><div><b>${new Set(AR.map(r => new Date(r[0]).toDateString())).size}</b><span>days practised</span></div><div><b>${Math.round(mins)}</b><span>minutes</span></div><div><b>${acts}</b><span>activities</span></div><div><b>${dAvg(sc.map(z => z.v)) ?? '—'}${sc.length ? '%' : ''}</b><span>average score</span></div><div><b>${res.filter(z => z.a === 'Speaking').length ? Math.round(res.filter(z => z.a === 'Speaking' && z.v).length / res.filter(z => z.a === 'Speaking').length * 100) + '%' : '—'}</b><span>“Say it” correct</span></div></div>
+  <h4>📈 Progress over time <small class="dsm">(practice &amp; game scores, oldest → newest)</small></h4>${dProgChart(sc)}
+  <div class="dgrid2"><div><h4>🧩 Skills: first results → latest results</h4><table class="dtab dplain"><tr><th>Skill</th><th>Results</th><th>First 3</th><th>Last 3</th><th>Change</th></tr>${AREAS.map(areaRow).join('')}</table></div>
+   <div><h4>💡 What to do next</h4><ul class="dtips">${tips.map(t => `<li>${t}</li>`).join('') || '<li>No results yet.</li>'}</ul></div></div>
+  <h4>📅 Week by week</h4>${Object.keys(wk).length ? `<table class="dtab dplain"><tr><th>Week of</th><th>Days</th><th>Minutes</th><th>Activities</th><th>Average</th><th>Say it</th></tr>${Object.entries(wk).sort((a, b) => b[0] - a[0]).map(([k, w]) => `<tr><td>${new Date(+k).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</td><td>${w.d.size}</td><td>${Math.round(w.m)}</td><td>${w.a}</td><td>${dPc(dAvg(w.v))}</td><td>${w.say[1] ? w.say[0] + '/' + w.say[1] : '—'}</td></tr>`).join('')}</table>` : '<p class="dsm">No activity yet.</p>'}
+  <h4>📚 Activities and lessons</h4>${Object.keys(byA).length ? `<div class="dscroll" style="max-height:320px"><table class="dtab dplain"><tr><th>Activity / lesson</th><th>Area</th><th>Tries</th><th>First</th><th>Best</th><th>Latest</th><th>Change</th></tr>${Object.entries(byA).sort((a, b) => dAvg(a[1].v) - dAvg(b[1].v)).map(([n, o]) => { const d = o.v[o.v.length - 1] - o.v[0]; return `<tr><td>${dEsc(n)}</td><td>${AREA_IC[o.a] || ''} ${o.a}</td><td>${o.v.length}</td><td>${dPc(o.v[0])}</td><td>${dPc(Math.max(...o.v))}</td><td>${dPc(o.v[o.v.length - 1])}</td><td>${o.v.length < 2 ? '' : d > 0 ? `<span class="tup">▲ +${d}</span>` : d < 0 ? `<span class="tdn">▼ ${d}</span>` : '•'}</td></tr>`; }).join('')}</table></div>` : '<p class="dsm">No activities yet.</p>'}
+  ${AR.filter(r => r[3] !== 'time').length ? `<h4>🕘 Recent work</h4><div class="dscroll" style="max-height:300px"><table class="dtab dplain"><tr><th>When</th><th>Activity</th><th>Area</th><th>Result</th><th>⭐</th><th>Notes</th></tr>${AR.filter(r => r[3] !== 'time').slice(-30).reverse().map(r => `<tr><td>${dDate(r[0])}</td><td>${dEsc(r[4])}</td><td>${AREA_IC[dArea(r)] || ''} ${dArea(r)}</td><td>${r[3] === 'sayit' ? (+r[6] ? '✅' : '🔁') : (r[7] ? dEsc(r[6]) + '/' + dEsc(r[7]) + ' ' : '') + dPc(dVal(r))}</td><td>${r[9] === '' ? '' : '⭐'.repeat(+r[9])}</td><td class="dsm">${dEsc(r[11])}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+};
 
 // ---------- TABS ----------
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});
