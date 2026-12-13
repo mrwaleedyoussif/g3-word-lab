@@ -648,7 +648,7 @@ const LK = 'b85e7b47a9e45ac3af4577ce';
 const TEACH_H = '8000043418281049';
 function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
 const PWW = ['tiger', 'panda', 'koala', 'zebra', 'camel', 'eagle', 'shark', 'whale', 'otter', 'llama', 'robin', 'mango', 'apple', 'lemon', 'peach', 'melon', 'berry', 'grape', 'olive', 'cocoa', 'rocket', 'planet', 'comet', 'star', 'moon', 'cloud', 'river', 'ocean', 'forest', 'desert', 'island', 'castle', 'bridge', 'garden', 'pencil', 'crayon', 'button', 'kite', 'robot', 'train', 'bike', 'boat', 'drum', 'flute', 'piano', 'violin', 'lion', 'horse', 'bunny', 'puppy', 'kitten', 'duck', 'frog', 'owl', 'bee', 'fox', 'deer', 'seal', 'crab', 'parrot', 'dolphin', 'falcon', 'turtle', 'gecko'];
-const normName = s => (s || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+const normName = s => (s || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');
 function pwFor(name) { const h = cyrb53(LK + '|' + normName(name)); return PWW[h % 64] + (10 + Math.floor(h / 64) % 90); }
 const ME = { name: null };
 try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
@@ -657,7 +657,7 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   L.innerHTML = `<div class="lgbox">
     <div class="lgtop">🚀</div><h2>Grade 3 Study, Play, and Practice Lab</h2><p>Sign in to start learning!</p>
     <form id="lgform" autocomplete="off">
-      <label>👤 Your name<input id="lgname" dir="auto" placeholder="First and last name" required></label>
+      <label>👤 Your name<input id="lgname" dir="auto" placeholder="e.g. Omar Khalaf" required></label>
       <label>🔑 Your password<input id="lgpass" placeholder="e.g. tiger47" required autocapitalize="off" spellcheck="false"></label>
       <button class="btn" type="submit">▶ Sign in</button>
       <div id="lgmsg"></div>
@@ -687,7 +687,7 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   $('#lgform').onsubmit = e => {
     e.preventDefault();
     const n = $('#lgname').value.trim().replace(/\s+/g, ' '), pw = $('#lgpass').value.trim().toLowerCase().replace(/\s+/g, '');
-    if (normName(n).split(' ').length < 1 || !normName(n)) return;
+    if (!normName(n)) return;
     if (pw === pwFor(n)) { $('#lgmsg').textContent = ''; $('#lgpass').value = ''; setUser(n); try { good(); } catch (e) {} }
     else { $('#lgmsg').innerHTML = '💪 That name and password don’t match. Check your card and try again.'; try { softTone(); } catch (e) {} }
   };
