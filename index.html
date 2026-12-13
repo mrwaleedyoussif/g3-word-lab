@@ -180,6 +180,26 @@ body.locked>header,body.locked>main,body.locked #topbar,body.locked #whoami{disp
 @media print{body.printcards>*{display:none!important}body.printcards #pcards{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 .pcard{border:2px dashed #888;border-radius:12px;padding:12px;break-inside:avoid;font-family:Arial,sans-serif}.pc1{font-weight:bold;font-size:15px}.pc2{font-size:12px;color:#555;margin-bottom:8px}.pc3{font-size:17px}.pc4{font-size:22px;font-weight:bold;margin-top:4px}}
 @media (max-width:600px){#whoami{top:auto;bottom:12px;left:12px;right:auto}}
+/* V5 teacher dashboard */
+#tpanel.tbox{max-width:1100px}
+#tdash h3{margin:16px 0 6px;color:var(--purple)}
+.dnote{background:#eef1ff;border-radius:14px;padding:14px;font-weight:bold;margin:10px 0}
+.dbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.dsep{width:10px}
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.dcard{background:linear-gradient(135deg,#eef1ff,#fdf0ff);border-radius:16px;padding:12px;text-align:center}
+.dcard b{display:block;font-size:26px;color:#3a0ca3}.dcard span{font-size:13px;color:#555}
+.dscroll{overflow:auto;max-height:420px;border-radius:12px;border:1px solid #e3e6f5}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab th{position:sticky;top:0;background:#1f3864;color:#fff;padding:7px 8px;text-align:left}
+.dtab td{padding:6px 8px;border-bottom:1px solid #eef}.dtab tr:nth-child(even) td{background:#fafbff}.dtab tr{cursor:pointer}.dtab tr:hover td{background:#fff6d6}
+.dtab tr.idle td{color:#999}.dtag{font-size:11px;background:#ffe0e0;color:#a00;border-radius:999px;padding:1px 7px}
+.pct{font-weight:bold;border-radius:999px;padding:1px 8px}.pct.hi{background:#d8fff2;color:#06805f}.pct.mid{background:#fff3d0;color:#8a5a00}.pct.lo{background:#ffe0e0;color:#b00020}
+.dwho{position:relative;background:#fffdf3;border:2px solid #ffd60a;border-radius:16px;padding:10px 14px;margin:12px 0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.dbarrow{display:grid;grid-template-columns:1fr 2fr auto auto;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.dbarrow i{display:block;height:12px;border-radius:6px;background:#f72585}.dbarrow i.hi{background:#06d6a0}.dbarrow i.mid{background:#ffb703}.dbarrow i.lo{background:#ef476f}
+.dsm{font-size:12px;color:#666}
+#whoami #tback{background:#e0e7ff;color:#3a0ca3}
 </style>
 </head>
 <body class="locked">
@@ -666,8 +686,10 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   </div>
   <div class="lgbox tbox" id="tpanel" hidden>
     <button class="recx" id="tclose" title="Close">✕</button>
-    <h2>👩‍🏫 Teacher: student passwords</h2>
+    <h2>👩‍🏫 Teacher area</h2>
     <div id="tlock"><p>Enter the teacher code.</p><input id="tcode" type="password" placeholder="Teacher code"><button class="btn sm" id="tgo">Open</button><div id="tmsg"></div></div>
+    <div id="tnav" class="trow" hidden><button class="btn sm" id="topen">▶ Open the lab</button><button class="btn sm alt" id="tdashb">📊 Student progress</button><button class="btn sm alt" id="tpwb">🔑 Passwords</button><button class="btn sm alt" id="tlogout">🚪 Sign out</button></div>
+    <div id="tdash" hidden></div>
     <div id="tarea" hidden>
       <p>Paste your class list — one student per line. You can add the class after a dash, e.g. <i>Sara Ahmed - 3A</i>. Passwords are made from the names, so they never change.</p>
       <textarea id="tnames" dir="auto" rows="7" placeholder="Sara Ahmed - 3A&#10;Omar Khaled - 3A"></textarea>
@@ -678,12 +700,26 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   document.body.appendChild(L);
   const tag = document.createElement('div'); tag.id = 'whoami'; document.body.appendChild(tag);
   const setUser = n => {
-    ME.name = n; try { n ? localStorage.setItem('g3user', n) : localStorage.removeItem('g3user'); } catch (e) {}
+    ME.name = n; ME.teacher = false; try { n ? localStorage.setItem('g3user', n) : localStorage.removeItem('g3user'); } catch (e) {}
     document.body.classList.toggle('locked', !n);
     tag.innerHTML = n ? `Hi, <b>${n.split(' ')[0].replace(/[<>&]/g, '')}</b>! 👋 <button id="lgout">Sign out</button>` : '';
-    if (n) $('#lgout').onclick = () => { if (confirm('Sign out?')) { setUser(null); } };
+    if (n) $('#lgout').onclick = () => { if (confirm('Sign out?')) { try { sendTime(); flush(true); } catch (e) {} setUser(null); } };
   };
-  setUser(ME.name);
+  // teacher mode: the teacher can open every part of the lab (nothing is recorded for the teacher)
+  let TCODE = ''; try { TCODE = sessionStorage.getItem('g3teach') || ''; } catch (e) {}
+  const teacherIn = () => String(cyrb53('teach|' + TCODE)) === TEACH_H;
+  window.teacherLab = () => {
+    ME.name = 'Teacher'; ME.teacher = true; document.body.classList.remove('locked');
+    tag.innerHTML = `👩‍🏫 <b>Teacher</b> <button id="tback">📊 Teacher area</button> <button id="lgout">Sign out</button>`;
+    $('#tback').onclick = () => openTeacher('dash');
+    $('#lgout').onclick = () => { teacherOut(); };
+  };
+  window.teacherOut = () => { TCODE = ''; try { sessionStorage.removeItem('g3teach'); } catch (e) {} ME.teacher = false; setUser(null); tp.hidden = true; $('#lgform').closest('.lgbox').hidden = false; $('#tlock').hidden = false; $('#tnav').hidden = true; $('#tarea').hidden = true; $('#tdash').hidden = true; $('#tcode').value = ''; };
+  window.openTeacher = (view) => {
+    document.body.classList.add('locked'); $('#lgform').closest('.lgbox').hidden = true; tp.hidden = false;
+    $('#tlock').hidden = true; $('#tnav').hidden = false; showT(view || 'dash');
+  };
+  const showT = v => { $('#tarea').hidden = v !== 'pw'; $('#tdash').hidden = v !== 'dash'; $$('#tnav .btn').forEach(b => b.classList.add('alt')); ({ pw: $('#tpwb'), dash: $('#tdashb') })[v]?.classList.remove('alt'); if (v === 'dash' && window.loadDash) loadDash(TCODE); };
   $('#lgform').onsubmit = e => {
     e.preventDefault();
     const n = $('#lgname').value.trim().replace(/\s+/g, ' '), pw = $('#lgpass').value.trim().toLowerCase().replace(/\s+/g, '');
@@ -694,8 +730,11 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   // teacher tools
   const tp = $('#tpanel');
   $('#lgteach').onclick = () => { tp.hidden = false; $('#lgform').closest('.lgbox').hidden = true; };
-  $('#tclose').onclick = () => { tp.hidden = true; $('#lgform').closest('.lgbox').hidden = false; };
-  $('#tgo').onclick = () => { if (String(cyrb53('teach|' + $('#tcode').value.trim())) === TEACH_H) { $('#tlock').hidden = true; $('#tarea').hidden = false; } else $('#tmsg').textContent = 'Wrong code.'; };
+  $('#tclose').onclick = () => { tp.hidden = true; $('#lgform').closest('.lgbox').hidden = false; if (teacherIn()) teacherLab(); };
+  $('#tgo').onclick = () => { const c = $('#tcode').value.trim(); if (String(cyrb53('teach|' + c)) === TEACH_H) { TCODE = c; try { sessionStorage.setItem('g3teach', c); } catch (e) {} $('#tmsg').textContent = ''; openTeacher('dash'); } else $('#tmsg').textContent = 'Wrong code.'; };
+  $('#topen').onclick = () => { tp.hidden = true; $('#lgform').closest('.lgbox').hidden = false; teacherLab(); };
+  $('#tdashb').onclick = () => showT('dash'); $('#tpwb').onclick = () => showT('pw'); $('#tlogout').onclick = () => teacherOut();
+  if (teacherIn()) teacherLab(); else setUser(ME.name);
   $('#tcode').onkeydown = e => { if (e.key === 'Enter') $('#tgo').click(); };
   let rows = [];
   const esc = s => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -707,6 +746,138 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
   $('#tcsv').onclick = () => { const csv = '﻿Name,Class,Password\n' + rows.map(r => [r.name, r.cls, r.pw].map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Grade 3 Lab - student passwords.csv'; a.click(); };
   $('#tprint').onclick = () => { const w = document.getElementById('pcards') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'pcards' })); w.innerHTML = rows.map(r => `<div class="pcard"><div class="pc1">🚀 Grade 3 Study, Play, and Practice Lab</div><div class="pc2">mrwaleedyoussif.github.io/g3-word-lab</div><div class="pc3">👤 ${esc(r.name)}${r.cls ? ' • ' + esc(r.cls) : ''}</div><div class="pc4">🔑 ${r.pw}</div></div>`).join(''); document.body.classList.add('printcards'); setTimeout(() => { window.print(); document.body.classList.remove('printcards'); }, 200); };
 })();
+
+// ---------- V5: progress tracking (sends results to the teacher's Google Sheet) ----------
+const MON_URL = '';
+const MONON = /^https:\/\/script\.google\.com\//.test(MON_URL);
+let MQ = []; try { MQ = JSON.parse(localStorage.getItem('g3mq') || '[]'); } catch (e) { MQ = []; }
+const saveQ = () => { try { localStorage.setItem('g3mq', JSON.stringify(MQ.slice(-300))); } catch (e) {} };
+let flushT = null;
+function track(ev) {
+  if (!MONON || !ME.name || ME.teacher) return;
+  MQ.push({ ...ev, student: ME.name, t: Date.now() }); saveQ();
+  clearTimeout(flushT); flushT = setTimeout(() => flush(false), 1500);
+}
+function flush(beacon) {
+  if (!MONON || !MQ.length || !navigator.onLine) return;
+  const batch = MQ.slice(0, 100), body = JSON.stringify({ events: batch });
+  if (beacon && navigator.sendBeacon) { if (navigator.sendBeacon(MON_URL, new Blob([body], { type: 'text/plain' }))) { MQ = MQ.slice(batch.length); saveQ(); } return; }
+  fetch(MON_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
+    .then(() => { MQ = MQ.slice(batch.length); saveQ(); if (MQ.length) setTimeout(() => flush(false), 500); })
+    .catch(() => {});
+}
+window.addEventListener('online', () => flush(false));
+// active time: counts 30-second blocks when the page is visible and the student touched it in the last 2 minutes
+let lastAct = Date.now(), activeSec = 0;
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => document.addEventListener(e, () => { lastAct = Date.now(); }, { passive: true }));
+setInterval(() => {
+  if (!ME.name || ME.teacher || document.hidden || Date.now() - lastAct > 120000) return;
+  activeSec += 30; if (activeSec >= 300) sendTime();
+}, 30000);
+function sendTime(beacon) { if (activeSec < 30) return; track({ type: 'time', activity: 'Time on the lab', minutes: Math.round(activeSec / 6) / 10 }); activeSec = 0; if (beacon) flush(true); }
+window.addEventListener('pagehide', () => { sendTime(); flush(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sendTime(); flush(true); } });
+setTimeout(() => flush(false), 3000);
+
+// what the student got wrong in the current activity
+let MISSED = [];
+const curPanel = () => (($('nav button.on') || {}).dataset || {}).p;
+const _bad = bad;
+bad = function () {
+  try {
+    if (!$('#recm').classList.contains('on')) {
+      const p = curPanel(); let lab = '';
+      if (p === 'prac' && P.qs && P.kind !== 'sort') { const it = P.qs[P.i]; lab = it ? (it.q ? it.q.w : it.w) : ''; }
+      else if (p === 'game' && G.q) lab = G.q.w;
+      else if (p === 'gram') { const g = (($('#gsub button.on') || {}).dataset || {}).g; if (g === 'grace' && R.q) lab = GTOP(R.q.id).t; if (g === 'gprac' && GP.qs && GP.qs[GP.i]) lab = GTOP(GP.qs[GP.i].id).t; }
+      if (lab && !MISSED.includes(lab)) MISSED.push(lab);
+    }
+  } catch (e) {}
+  return _bad.apply(this, arguments);
+};
+const missedTxt = () => MISSED.length ? 'Missed: ' + MISSED.join(', ') : '';
+const starsOf = (ok, n) => ok >= n * .8 ? 3 : ok >= n * .5 ? 2 : ok > 0 ? 1 : 0;
+const ACTN = { mean: 'Meaning Match', listen: 'Listen & Spell', gap: 'Fill the Gap', sort: 'Sound Sort', fix: 'Spelling Detective' };
+const wrapStart = f => function () { MISSED = []; return f.apply(this, arguments); };
+startAct = wrapStart(startAct); gStartAct = wrapStart(gStartAct); gStart = wrapStart(gStart); rStart = wrapStart(rStart);
+const _finish = finish; finish = function () { const r = _finish.apply(this, arguments); const n = P.qs.length; track({ type: 'practice', activity: ACTN[P.kind] || P.kind, section: 'Practice', score: P.ok, total: n, stars: starsOf(P.ok, n), detail: missedTxt() }); return r; };
+const _gFin = gFin; gFin = function () { const r = _gFin.apply(this, arguments); const n = GP.qs.length; track({ type: 'practice', activity: GP.id === 'mix' ? 'Mixed Grammar Quiz' : GTOP(GP.id).t, section: 'Grammar', score: GP.ok, total: n, stars: starsOf(GP.ok, n), detail: missedTxt() }); return r; };
+const _gEnd = gEnd; gEnd = function () { const r = _gEnd.apply(this, arguments); const st = G.score >= 150 ? 3 : G.score >= 90 ? 2 : G.score > 0 ? 1 : 0; track({ type: 'game', activity: 'Bubble Blast – ' + (gm ? 'Spelling' : 'Vocabulary'), section: 'Games', score: G.score, stars: st, detail: (G.hearts > 0 ? 'Finished all rounds. ' : 'Out of hearts. ') + missedTxt() }); return r; };
+const _rEnd = rEnd; rEnd = function (win) { const r = _rEnd.apply(this, arguments); track({ type: 'game', activity: 'Grammar Race', section: 'Grammar', score: R.ok, total: R.n, stars: starsOf(R.ok, Math.max(1, R.n)), detail: (win ? 'Won the race. ' : 'Robot won. ') + missedTxt() }); return r; };
+const _recFinish = recFinish; recFinish = function () {
+  const busy = RX.busy, x = RX.x; const r = _recFinish.apply(this, arguments);
+  try { if (busy && x && RX.alts && RX.alts.length) { const j = judge(x.w, RX.alts); track({ type: 'sayit', activity: x.w, section: x.sp ? 'Spelling' : 'Vocabulary', score: j.s >= .99 ? 1 : 0, total: 1, detail: 'Heard: ' + norm(j.heard) + (j.s >= .99 ? '' : j.s >= .7 ? ' (almost)' : '') }); } } catch (e) {}
+  return r;
+};
+
+// ---------- V5: teacher dashboard ----------
+let DD = null, DF = { cls: '', days: 7, who: null };
+function loadDash(code) {
+  const el = $('#tdash');
+  if (!MONON) { el.innerHTML = '<div class="dnote">📊 Student progress will appear here as soon as the Google approval for the monitoring sheet is finished.</div>'; return; }
+  el.innerHTML = '<div class="dnote">⏳ Loading student results…</div>';
+  fetch(MON_URL + '?key=' + encodeURIComponent(code) + '&t=' + Date.now()).then(r => r.json()).then(d => {
+    if (!d.ok) { el.innerHTML = '<div class="dnote">⚠️ Could not open the results (check the teacher code).</div>'; return; }
+    DD = d; drawDash();
+  }).catch(() => { el.innerHTML = '<div class="dnote">⚠️ Could not reach the results sheet. Check the internet connection and press Refresh.</div><button class="btn sm" onclick="loadDash(\'' + code.replace(/'/g, '') + '\')">🔄 Refresh</button>'; });
+}
+const dEsc = s => String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+const dAgo = t => { if (!t) return '—'; const m = (Date.now() - t) / 60000; if (m < 60) return Math.max(1, Math.round(m)) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago'; const dd = Math.round(m / 1440); return dd === 1 ? 'yesterday' : dd + ' days ago'; };
+const dDate = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function drawDash() {
+  const el = $('#tdash'), nk = s => String(s).toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, '');
+  const since = DF.days ? Date.now() - DF.days * 864e5 : 0;
+  // rows: [time, student, class, type, activity, section, score, total, pct, stars, minutes, detail]
+  const rows = DD.rows.filter(r => r[0] >= since && (!DF.cls || r[2] === DF.cls));
+  const roster = DD.roster.filter(r => !DF.cls || r[0] === DF.cls);
+  const S = {}; roster.forEach(([c, n]) => S[nk(n)] = { n, c, last: 0, min: 0, acts: 0, pcts: [], stars: 0, say: [0, 0], days: new Set() });
+  rows.forEach(r => {
+    const s = S[nk(r[1])] || (S[nk(r[1])] = { n: r[1], c: r[2], last: 0, min: 0, acts: 0, pcts: [], stars: 0, say: [0, 0], days: new Set() });
+    s.last = Math.max(s.last, r[0]); s.days.add(new Date(r[0]).toDateString());
+    if (r[3] === 'time') s.min += +r[10] || 0;
+    if (r[3] === 'practice' || r[3] === 'game') { s.acts++; if (r[8] !== '') s.pcts.push(+r[8]); s.stars += +r[9] || 0; }
+    if (r[3] === 'sayit') { s.say[1]++; s.say[0] += +r[6] || 0; }
+  });
+  const list = Object.values(S).sort((a, b) => b.last - a.last || a.n.localeCompare(b.n));
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+  const active = list.filter(s => s.last).length, allP = list.flatMap(s => s.pcts), totMin = Math.round(list.reduce((x, s) => x + s.min, 0));
+  const sayT = list.reduce((x, s) => [x[0] + s.say[0], x[1] + s.say[1]], [0, 0]);
+  // weak areas
+  const miss = {}; rows.forEach(r => { const m = String(r[11] || '').match(/Missed: (.*?)(\.|$)/); if (m) m[1].split(', ').forEach(w => { w = w.trim(); if (w) miss[w] = (miss[w] || 0) + 1; }); });
+  const sayMiss = {}; rows.filter(r => r[3] === 'sayit' && +r[6] === 0).forEach(r => sayMiss[r[4]] = (sayMiss[r[4]] || 0) + 1);
+  const act = {}; rows.filter(r => (r[3] === 'practice' || r[3] === 'game') && r[8] !== '').forEach(r => { (act[r[4]] = act[r[4]] || []).push(+r[8]); });
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const pc = v => v == null ? '—' : `<span class="pct ${v >= 80 ? 'hi' : v >= 50 ? 'mid' : 'lo'}">${v}%</span>`;
+  const chip = (lab, on, fn) => `<button class="chip${on ? ' on' : ''}" onclick="${fn}">${lab}</button>`;
+  el.innerHTML = `
+  <div class="dbar">${chip('All classes', !DF.cls, "DF.cls='';drawDash()")}${chip('3A', DF.cls === '3A', "DF.cls='3A';drawDash()")}${chip('3B', DF.cls === '3B', "DF.cls='3B';drawDash()")}
+   <span class="dsep"></span>${chip('Today', DF.days === 1, 'DF.days=1;drawDash()')}${chip('7 days', DF.days === 7, 'DF.days=7;drawDash()')}${chip('30 days', DF.days === 30, 'DF.days=30;drawDash()')}${chip('All time', !DF.days, 'DF.days=0;drawDash()')}
+   <span class="dsep"></span><button class="btn sm" onclick="loadDash(sessionStorage.getItem('g3teach')||'')">🔄 Refresh</button> <button class="btn sm alt" onclick="dashCsv()">⬇ Excel</button> <a class="btn sm alt" href="${dEsc(DD.sheet)}" target="_blank" rel="noopener">📄 Google Sheet</a></div>
+  <div class="dcards">
+   <div class="dcard"><b>${active} / ${list.length}</b><span>students active</span></div>
+   <div class="dcard"><b>${totMin}</b><span>minutes of practice</span></div>
+   <div class="dcard"><b>${list.reduce((x, s) => x + s.acts, 0)}</b><span>activities finished</span></div>
+   <div class="dcard"><b>${pc(avg(allP))}</b><span>average score</span></div>
+   <div class="dcard"><b>${sayT[1] ? pc(Math.round(100 * sayT[0] / sayT[1])) : '—'}</b><span>“Say it” correct (${sayT[1]} tries)</span></div>
+  </div>
+  <h3>👥 Students</h3>
+  <div class="dscroll"><table class="dtab"><tr><th>Student</th><th>Class</th><th>Last active</th><th>Days</th><th>Minutes</th><th>Activities</th><th>Average</th><th>⭐</th><th>Say it</th></tr>
+  ${list.map(s => `<tr class="${!s.last ? 'idle' : ''}" onclick="DF.who='${dEsc(nk(s.n))}';drawDash()"><td><b>${dEsc(s.n)}</b>${!s.last ? ' <span class="dtag">not started</span>' : ''}</td><td>${dEsc(s.c)}</td><td>${dAgo(s.last)}</td><td>${s.days.size}</td><td>${Math.round(s.min)}</td><td>${s.acts}</td><td>${pc(avg(s.pcts))}</td><td>${s.stars}</td><td>${s.say[1] ? s.say[0] + '/' + s.say[1] : '—'}</td></tr>`).join('')}
+  </table></div>
+  ${DF.who ? (() => { const s = S[DF.who]; if (!s) return ''; const mine = rows.filter(r => nk(r[1]) === DF.who && r[3] !== 'time').sort((a, b) => b[0] - a[0]).slice(0, 40);
+    return `<div class="dwho"><button class="recx" onclick="DF.who=null;drawDash()">✕</button><h3>📋 ${dEsc(s.n)} — ${dEsc(s.c)}</h3>${mine.length ? `<table class="dtab"><tr><th>When</th><th>Activity</th><th>Part</th><th>Score</th><th>⭐</th><th>Notes</th></tr>${mine.map(r => `<tr><td>${dDate(r[0])}</td><td>${dEsc(r[4])}</td><td>${dEsc(r[5])}</td><td>${r[3] === 'sayit' ? (+r[6] ? '✅' : '🔁') : dEsc(r[6]) + (r[7] ? ' / ' + r[7] : '')} ${r[8] !== '' ? pc(+r[8]) : ''}</td><td>${r[9] === '' ? '' : '⭐'.repeat(+r[9])}</td><td class="dsm">${dEsc(r[11])}</td></tr>`).join('')}</table>` : '<p>No activity in this period.</p>'}</div>`; })() : ''}
+  <div class="dgrid">
+   <div><h3>🧩 Most-missed words & grammar</h3>${top(miss, 12).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i style="width:${Math.min(100, n * 12)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No mistakes recorded yet.</p>'}</div>
+   <div><h3>🗣️ Hardest words to say</h3>${top(sayMiss, 10).map(([w, n]) => `<div class="dbarrow"><span>${dEsc(w)}</span><i style="width:${Math.min(100, n * 15)}%"></i><b>${n}</b></div>`).join('') || '<p class="dsm">No “Say it” tries yet.</p>'}</div>
+   <div><h3>📉 Activities by average score</h3>${Object.entries(act).map(([a, v]) => [a, avg(v), v.length]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(([a, v, n]) => `<div class="dbarrow"><span>${dEsc(a)}</span><i class="${v >= 80 ? 'hi' : v >= 50 ? 'mid' : 'lo'}" style="width:${v}%"></i><b>${v}%</b><small>×${n}</small></div>`).join('') || '<p class="dsm">No activities yet.</p>'}</div>
+  </div>
+  <p class="dsm">Results are saved in your private Google Sheet “Grade 3 Lab - Student Monitoring”. Click a student to see his recent work. Times are counted only while the student is using the lab.</p>`;
+}
+function dashCsv() {
+  if (!DD) return; const head = ['Time', 'Student', 'Class', 'Type', 'Activity', 'Section', 'Score', 'Total', 'Percent', 'Stars', 'Minutes', 'Detail'];
+  const csv = '﻿' + [head].concat(DD.rows.map(r => [new Date(r[0]).toLocaleString()].concat(r.slice(1)))).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Grade 3 Lab - student results.csv'; a.click();
+}
 
 // ---------- TABS ----------
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});
