@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grade 3 Wonders Word Lab — Units 1–3</title>
+<title>Grade 3 Study, Play, and Practice Lab — Wonders Units 1–3</title>
 <style>
 :root{--sky:#4cc9f0;--blue:#4361ee;--purple:#7209b7;--pink:#f72585;--sun:#ffbe0b;--green:#06d6a0;--orange:#fb8500;--ink:#1d1b3a;--card:#fff;--bg:#f3f6ff}
 *{box-sizing:border-box}
@@ -133,11 +133,37 @@ body.fbflash-b main{animation:flashB .6s}
 #mute{position:fixed;right:12px;bottom:12px;z-index:10000;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:bold;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer}
 #mute.off{background:#ffe0e0}
 @media (prefers-reduced-motion:reduce){.fbc{display:none}.fbcard{animation:none}}
+/* V3 */
+#topbar{position:fixed;left:10px;top:10px;z-index:10001;display:flex;gap:8px}
+#topbar button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:bold;background:rgba(255,255,255,.95);color:#3a0ca3;box-shadow:0 3px 10px rgba(0,0,0,.2);cursor:pointer}
+#topbar button:disabled{opacity:.45;cursor:default}
+header{padding-top:58px}
+.gctl{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.btn.sm{padding:8px 18px;font-size:16px}
+.btn:disabled{opacity:.45;cursor:default}
+#ropts.frozen{pointer-events:none;opacity:.5}
+.spk.s3{background:#ffd6e8;color:#9d0059}
+#recm{position:fixed;inset:0;background:rgba(20,16,60,.55);z-index:10002;display:none;align-items:center;justify-content:center;padding:14px}
+#recm.on{display:flex}
+.recbox{background:#fff;border-radius:26px;padding:20px 22px 16px;max-width:420px;width:100%;text-align:center;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:96vh;overflow:auto}
+.recbox h3{margin:0 0 6px;color:var(--purple)}
+.recx{position:absolute;right:12px;top:10px;border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.recpic{width:130px;height:130px;margin:0 auto}.recpic img,.recpic svg{width:100%;height:100%;object-fit:contain}
+.recword{font-size:34px;font-weight:bold;color:var(--ink)}
+.recrow{margin:6px 0}
+#recmic{width:96px;height:96px;border-radius:50%;border:0;font-size:44px;background:linear-gradient(135deg,#f72585,#7209b7);color:#fff;cursor:pointer;margin:8px auto 4px;display:block;box-shadow:0 8px 20px rgba(114,9,183,.4)}
+#recmic.live{animation:micPulse 1s infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(247,37,133,.6)}70%{box-shadow:0 0 0 22px rgba(247,37,133,0)}100%{box-shadow:0 0 0 0 rgba(247,37,133,0)}}
+#recstat{font-weight:bold;min-height:24px;margin:4px 0}
+#recres>div{border-radius:16px;padding:10px 12px;margin:6px 0;font-size:18px;font-weight:bold}
+#recres span{font-size:26px}
+.recok{background:#d8fff2;color:#06805f}.recmid{background:#fff6e0;color:#8a5a00}.recno,.recself{background:#eaf6ff;color:#1d6fa5}
+#recnote{display:block;color:#777;font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
 <header>
- <h1>🚀 Grade 3 Wonders Word Lab</h1>
+ <h1>🚀 Grade 3 Study, Play, and Practice Lab</h1>
  <p>Units 1–3 • Vocabulary • Spelling • Grammar • Games • Practice</p>
  <nav>
   <button class="on" data-p="vocab">📘 Vocabulary Dictionary</button>
@@ -269,28 +295,28 @@ const hl=(w,g)=>{const r=PAT[g];return r?w.replace(r,m=>'<mark>'+m+'</mark>'):w}
 function chips(el,list,onPick,start=0){el.innerHTML='';list.forEach((t,i)=>{const b=document.createElement('button');b.className='chip'+(i===start?' on':'');b.textContent=t;b.onclick=()=>{[...el.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');onPick(i,t)};el.appendChild(b)})}
 // ---------- PART 1 ----------
 let vu=0,vq='';
-function renderV(){const g=$('#vgrid');g.innerHTML='';V.filter(x=>(!vu||x.u===vu)&&(x.w+x.m).toLowerCase().includes(vq)).forEach(x=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<span class="tag">Unit ${x.u}</span><div class="pic">${pic(x.id)}</div><div class="word">${x.w}</div><div class="ipa">${x.ipa}</div><div class="mean">${x.m}</div><div class="ex">“${x.s}”</div><button class="spk">🔊 Word</button><button class="spk s2">🗣️ Sentence</button><div style="font-size:11px;color:#888;margin-top:6px">${x.set}</div>`;const [b1,b2]=c.querySelectorAll('button');b1.onclick=()=>sayW(x);b2.onclick=()=>sayS(x);g.appendChild(c)})}
+function renderV(){const g=$('#vgrid');g.innerHTML='';V.filter(x=>(!vu||x.u===vu)&&(x.w+x.m).toLowerCase().includes(vq)).forEach(x=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<span class="tag">Unit ${x.u}</span><div class="pic">${pic(x.id)}</div><div class="word">${x.w}</div><div class="ipa">${x.ipa}</div><div class="mean">${x.m}</div><div class="ex">“${x.s}”</div><button class="spk">🔊 Word</button><button class="spk s2">🗣️ Sentence</button><button class="spk s3">🎤 Say it</button><div style="font-size:11px;color:#888;margin-top:6px">${x.set}</div>`;const [b1,b2]=c.querySelectorAll('button');b1.onclick=()=>sayW(x);b2.onclick=()=>sayS(x);c.querySelector('.s3').onclick=()=>openRec(x);g.appendChild(c)})}
 (()=>{const bar=$('#vbar');const c=document.createElement('span');bar.appendChild(c);chips(c,['All units','Unit 1','Unit 2','Unit 3'],i=>{vu=i;renderV()});const s=document.createElement('input');s.type='search';s.placeholder='🔍 Search a word…';s.oninput=()=>{vq=s.value.toLowerCase().trim();renderV()};bar.appendChild(s);renderV()})();
 // ---------- PART 2 ----------
 let su=0,sl='All lessons';
 const LES=[...new Set(S.map(x=>`Unit ${x.u} • Week ${x.wk}: ${x.g}`))];
-function renderS(){const g=$('#sgrid');g.innerHTML='';S.filter(x=>(!su||x.u===su)&&(sl==='All lessons'||`Unit ${x.u} • Week ${x.wk}: ${x.g}`===sl)).forEach(x=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<span class="tag">U${x.u} • W${x.wk}</span><div class="pic">${pic(x.id)}</div><div class="word">${hl(x.w,x.g)}</div><div class="ipa">${x.ipa}</div><div class="pat">${x.g}</div><br><button class="spk">🔊 Listen</button><button class="spk s2" title="Spell it letter by letter">🔡 Spell it</button>`;const [b1,b2]=c.querySelectorAll('button');b1.onclick=()=>sayW(x);b2.onclick=()=>{tts(x.w.split('').join(', '));};g.appendChild(c)})}
+function renderS(){const g=$('#sgrid');g.innerHTML='';S.filter(x=>(!su||x.u===su)&&(sl==='All lessons'||`Unit ${x.u} • Week ${x.wk}: ${x.g}`===sl)).forEach(x=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<span class="tag">U${x.u} • W${x.wk}</span><div class="pic">${pic(x.id)}</div><div class="word">${hl(x.w,x.g)}</div><div class="ipa">${x.ipa}</div><div class="pat">${x.g}</div><br><button class="spk">🔊 Listen</button><button class="spk s2" title="Spell it letter by letter">🔡 Spell it</button><button class="spk s3">🎤 Say it</button>`;const [b1,b2]=c.querySelectorAll('button');b1.onclick=()=>sayW(x);b2.onclick=()=>{tts(x.w.split('').join(', '));};c.querySelector('.s3').onclick=()=>openRec(x);g.appendChild(c)})}
 (()=>{const bar=$('#sbar');const c=document.createElement('span');bar.appendChild(c);const sel=document.createElement('select');sel.style.cssText='font:inherit;padding:8px 12px;border-radius:999px;border:2px solid #c9d2ff;max-width:100%';const fill=()=>{sel.innerHTML='';['All lessons',...LES.filter(l=>!su||l.startsWith('Unit '+su))].forEach(p=>{const o=document.createElement('option');o.textContent=p;sel.appendChild(o)});sl='All lessons'};chips(c,['All units','Unit 1','Unit 2','Unit 3'],i=>{su=i;fill();renderS()});fill();sel.onchange=()=>{sl=sel.value;renderS()};bar.appendChild(sel);renderS()})();
 // ---------- PART 3 GAME ----------
 let gm=0,gu=0;chips($('#gmode'),['Vocabulary','Spelling'],i=>gm=i);chips($('#gunit'),['All','Unit 1','Unit 2','Unit 3'],i=>gu=i);
 const COLORS=['#f72585','#4361ee','#06d6a0','#fb8500','#7209b7','#ffbe0b'];
 (()=>{const a=$('#arena');for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';const z=Math.random()*3+1;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%`;a.appendChild(s)}})();
 let G={};
-function gStart(){const pool=(gm?S:V).filter(x=>!gu||x.u===gu);G={pool,qs:pick(pool,10),r:0,score:0,streak:0,hearts:3};$('#gover').style.display='none';gHud();gNext()}
-function gNext(){clearInterval(G.tick);$$('.bub').forEach(b=>b.remove());if(G.r>=10||G.hearts<=0)return gEnd();const q=G.qs[G.r++];G.q=q;$('#ground').textContent=G.r;
+function gStart(){const pool=(gm?S:V).filter(x=>!gu||x.u===gu);G={pool,qs:pick(pool,10),r:0,score:0,streak:0,hearts:3};gCtl(true);$('#gover').style.display='none';gHud();gNext()}
+function gNext(){if(G.over)return;if(G.paused){G.pend=1;return}clearInterval(G.tick);$$('.bub').forEach(b=>b.remove());if(G.r>=10||G.hearts<=0)return gEnd();const q=G.qs[G.r++];G.q=q;$('#ground').textContent=G.r;
  let opts;if(gm){opts=shuffle([q.w,...q.miss,pick(G.pool.filter(x=>x!==q),1)[0].w])}else{opts=shuffle([q.w,...pick(G.pool.filter(x=>x!==q),3).map(x=>x.w)])}
  $('#cpic').innerHTML=pic(q.id);$('#ctext').innerHTML=gm?'Listen and pop the <b>correct spelling</b>!':`<b>Meaning:</b> ${q.m}`;$('#crep').onclick=()=>gm?sayW(q):tts(q.m);if(gm)sayW(q);
  const A=$('#arena'),W=A.clientWidth,H=A.clientHeight;
  opts.forEach((o,i)=>{const b=document.createElement('div');b.className='bub';b.textContent=o;b.style.setProperty('--c',COLORS[(i+G.r)%COLORS.length]);const x=(W/4)*i+(W/4-128)/2;b.style.left=Math.max(4,x)+'px';b.dataset.y=H+40+Math.random()*120;b.dataset.sp=.55+Math.random()*.5;b.dataset.ph=Math.random()*6;b.style.top=b.dataset.y+'px';b.onclick=()=>gPick(b,o);A.appendChild(b)});
- G.t0=Date.now();G.dur=13000;G.tick=setInterval(()=>{const el=Date.now()-G.t0;$('#tbar').style.width=Math.max(0,100-el/G.dur*100)+'%';$$('.bub').forEach(b=>{let y=+b.dataset.y-+b.dataset.sp*2.2;if(y<-130)y=H+20;b.dataset.y=y;b.style.top=y+'px';b.style.transform=`translateX(${Math.sin(el/600+ +b.dataset.ph)*12}px)`});if(el>G.dur){bad();G.hearts--;G.streak=0;gHud();$('#ctext').innerHTML=`⏰ Time’s up — nice try! The answer was <b>${q.w}</b>.`;clearInterval(G.tick);setTimeout(gNext,1500)}},30)}
-function gPick(b,o){if(!G.q)return;const q=G.q;if(o===q.w){clearInterval(G.tick);good();b.classList.add('pop');G.streak++;const fast=Math.max(0,Math.round((G.dur-(Date.now()-G.t0))/1000));G.score+=10+fast+(G.streak>=3?5:0);gHud();$('#ctext').innerHTML=`✅ <b>${q.w}</b> ${q.ipa} — great job!${G.streak>=3?' 🔥 Streak bonus!':''}`;setTimeout(()=>sayW(q),1100);G.q=null;setTimeout(gNext,1400)}else{bad();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);G.hearts--;G.streak=0;gHud();if(G.hearts<=0){clearInterval(G.tick);G.q=null;setTimeout(gEnd,600)}}}
+ G.t0=Date.now();G.dur=13000;G.tf=()=>{const el=Date.now()-G.t0;$('#tbar').style.width=Math.max(0,100-el/G.dur*100)+'%';$$('.bub').forEach(b=>{let y=+b.dataset.y-+b.dataset.sp*2.2;if(y<-130)y=H+20;b.dataset.y=y;b.style.top=y+'px';b.style.transform=`translateX(${Math.sin(el/600+ +b.dataset.ph)*12}px)`});if(el>G.dur){bad();G.hearts--;G.streak=0;gHud();$('#ctext').innerHTML=`⏰ Time’s up — nice try! The answer was <b>${q.w}</b>.`;clearInterval(G.tick);setTimeout(gNext,1500)}};G.tick=setInterval(G.tf,30)}
+function gPick(b,o){if(!G.q||G.paused)return;const q=G.q;if(o===q.w){clearInterval(G.tick);good();b.classList.add('pop');G.streak++;const fast=Math.max(0,Math.round((G.dur-(Date.now()-G.t0))/1000));G.score+=10+fast+(G.streak>=3?5:0);gHud();$('#ctext').innerHTML=`✅ <b>${q.w}</b> ${q.ipa} — great job!${G.streak>=3?' 🔥 Streak bonus!':''}`;setTimeout(()=>sayW(q),1100);G.q=null;setTimeout(gNext,1400)}else{bad();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);G.hearts--;G.streak=0;gHud();if(G.hearts<=0){clearInterval(G.tick);G.q=null;setTimeout(gEnd,600)}}}
 function gHud(){$('#gscore').textContent=G.score;$('#gstreak').textContent=G.streak;$('#ghearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🤍'.repeat(3-Math.max(0,G.hearts))}
-function gEnd(){clearInterval(G.tick);$$('.bub').forEach(b=>b.remove());const o=$('#gover');o.style.display='flex';const stars=G.score>=150?3:G.score>=90?2:G.score>0?1:0;o.innerHTML=`<h3>${G.hearts>0?'🏆 Mission complete!':'💥 Out of hearts!'}</h3><div style="font-size:40px">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div>Score: <b>${G.score}</b></div><button class="btn" id="gstart">🔁 Play again</button>`;$('#gstart').onclick=gStart;if(stars>=2)confetti();cheerEnd(stars);}
+function gEnd(){clearInterval(G.tick);G.over=true;gCtl(false);$$('.bub').forEach(b=>b.remove());const o=$('#gover');o.style.display='flex';const stars=G.score>=150?3:G.score>=90?2:G.score>0?1:0;o.innerHTML=`<h3>${G.hearts>0?'🏆 Mission complete!':'💥 Out of hearts!'}</h3><div style="font-size:40px">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div>Score: <b>${G.score}</b></div><button class="btn" id="gstart">🔁 Play again</button>`;$('#gstart').onclick=gStart;if(stars>=2)confetti();cheerEnd(stars);}
 function confetti(){const a=$('#arena');for(let i=0;i<70;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=COLORS[i%6];c.style.animationDelay=Math.random()*.8+'s';a.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 $('#gstart').onclick=gStart;
 // ---------- PART 4 PRACTICE ----------
@@ -366,15 +392,15 @@ chips($('#runit'),['All','Unit 1','Unit 2','Unit 3'],i=>RU=i);chips($('#rdiff'),
 $('#rcarP').innerHTML=CAR('#4361ee','#ffbe0b');$('#rcarR').innerHTML=CAR('#fb8500','#ddd');
 const STEPS=10;
 function rPos(){const L=$('#rtrack').clientWidth-110;$('#rcarP').style.left=(8+R.p/STEPS*(L-60))+'px';$('#rcarR').style.left=(8+R.r/STEPS*(L-60))+'px';$('#rp').textContent=R.p;$('#rr').textContent=R.r;$('#rstreak').textContent=R.st}
-function rStart(){const tops=GT.filter(t=>!RU||t.u===RU).map(t=>t.id);R={p:0,r:0,st:0,tops,ok:0,n:0,on:true};$('#rover').style.display='none';rPos();clearInterval(R.bot);const ms=[9000,6500,4800][RD];R.bot=setInterval(()=>{if(!R.on)return;R.r++;rPos();beep(300,.08,'square',.05);if(R.r>=STEPS)rEnd(false)},ms);rNext()}
-function rNext(){if(!R.on)return;const q=gq(R.tops[Math.floor(Math.random()*R.tops.length)]);R.q=q;R.lock=false;const t=GTOP(q.id);
+function rStart(){const tops=GT.filter(t=>!RU||t.u===RU).map(t=>t.id);R={p:0,r:0,st:0,tops,ok:0,n:0,on:true};$('#rover').style.display='none';rPos();clearInterval(R.bot);const ms=[9000,6500,4800][RD];R.ms=ms;R.botf=()=>{if(!R.on||R.paused)return;R.r++;rPos();beep(300,.08,'square',.05);if(R.r>=STEPS)rEnd(false)};R.bot=setInterval(R.botf,ms);rCtl(true);rNext()}
+function rNext(){if(!R.on)return;if(R.paused){R.pend=1;return}const q=gq(R.tops[Math.floor(Math.random()*R.tops.length)]);R.q=q;R.lock=false;const t=GTOP(q.id);
  $('#rq').innerHTML=`<div class="rtopic">${t.t}</div><div class="qbig">${q.p}</div>`;const o=$('#ropts');o.innerHTML='';
  q.o.forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x;b.onclick=()=>rPick(b,x);o.appendChild(b)});$('#rfb').innerHTML=''}
-function rPick(b,x){if(R.lock||!R.on)return;R.lock=true;const q=R.q;R.n++;
+function rPick(b,x){if(R.lock||!R.on||R.paused)return;R.lock=true;const q=R.q;R.n++;
  if(x===q.a){R.p++;R.ok++;R.st++;good();b.classList.add('ok');if(R.st>=3&&R.st%3===0){R.p=Math.min(STEPS,R.p+1);$('#rfb').innerHTML='🔥 3 in a row — TURBO boost!'}else $('#rfb').innerHTML='✅ Correct!';rPos();if(R.p>=STEPS)return setTimeout(()=>rEnd(true),500)}
  else{bad();b.classList.add('bad');R.st=0;[...$('#ropts').children].find(y=>y.textContent===q.a).classList.add('ok');R.r=Math.min(STEPS,R.r+1);rPos();const t=GTOP(q.id);$('#rfb').innerHTML=`💪 Nice try! The answer is <b>${q.a}</b>. <span class="gtipin">💡 ${t.tip}</span> <button class="spk" id="rrule">🔊 Rule</button>`;$('#rrule').onclick=()=>sayG(t.id+'_e',t.e);if(R.r>=STEPS)return setTimeout(()=>rEnd(false),700)}
  setTimeout(rNext,x===q.a?900:2600)}
-function rEnd(win){R.on=false;clearInterval(R.bot);const o=$('#rover');o.style.display='flex';const st=win?(R.ok/Math.max(1,R.n)>=.85?3:2):(R.p>=6?1:0);
+function rEnd(win){R.on=false;clearInterval(R.bot);rCtl(false);const o=$('#rover');o.style.display='flex';const st=win?(R.ok/Math.max(1,R.n)>=.85?3:2):(R.p>=6?1:0);
  cheerEnd(st);o.innerHTML=`<h3>${win?'🏆 You won the Grammar Race!':'🤖 The robot car won this time!'}</h3><div style="font-size:40px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><div>Correct answers: <b>${R.ok}</b> of <b>${R.n}</b></div><button class="btn" id="rstart">🔁 Race again</button>`;$('#rstart').onclick=rStart;if(win){const a=$('#rtrack');for(let i=0;i<70;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=COLORS[i%6];c.style.animationDelay=Math.random()*.8+'s';a.appendChild(c);setTimeout(()=>c.remove(),3200)}}}
 $('#rstart').onclick=rStart;window.addEventListener('resize',()=>{if(R.tops)rPos()});
 // ---- Grammar practice ----
@@ -397,6 +423,202 @@ function gFin(){const n=GP.qs.length,st=GP.ok>=n*.8?3:GP.ok>=n*.5?2:GP.ok>0?1:0;
 // init
 chips($('#gunitL'),['All units','Unit 1','Unit 2','Unit 3'],i=>{gru=i;renderGL()});renderGL();renderGActs();
 $$('#gsub button').forEach(b=>b.onclick=()=>gTab(b.dataset.g));
+
+// ---------- V3: exact audio engine (Web Audio, sample-accurate segments) ----------
+const ABUF = {}, ADEC = {}; const CUR = {};
+function acx() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function getBuf(g) {
+  if (ABUF[g]) return Promise.resolve(ABUF[g]);
+  if (ADEC[g]) return ADEC[g];
+  const ctx = acx(); const bin = atob(AUD[g].split(',')[1]); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  ADEC[g] = new Promise((res, rej) => { const p = ctx.decodeAudioData(u.buffer, res, rej); if (p && p.then) p.then(res, rej); }).then(b => (ABUF[g] = b));
+  return ADEC[g];
+}
+function stopCh(ch) { const s = CUR[ch]; if (s) { try { s.stop(); } catch (e) {} CUR[ch] = null; } }
+function playSeg(g, a, b, ch, onFail) {
+  let ctx; try { ctx = acx(); } catch (e) { onFail && onFail(); return; }
+  getBuf(g).then(buf => {
+    stopCh(ch); try { speechSynthesis.cancel(); } catch (e) {}
+    const src = ctx.createBufferSource(), gn = ctx.createGain(); src.buffer = buf; src.connect(gn); gn.connect(ctx.destination);
+    const t = ctx.currentTime + 0.01, dur = Math.max(0.08, Math.min(b, buf.duration) - a);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(1, t + 0.012);
+    gn.gain.setValueAtTime(1, t + dur - 0.025); gn.gain.linearRampToValueAtTime(0, t + dur);
+    src.start(t, a, dur); CUR[ch] = src;
+  }).catch(() => onFail && onFail());
+}
+play = function (key, fallback) { if (MUTE) return; const sg = hasAudio && SEG[key]; if (!sg) { tts(fallback); return; } const [g, a, b] = sg; playSeg(g, a, b, 'main', () => tts(fallback)); };
+prSay = function (k) { if (MUTE || !hasAudio || !AUD.pr) return; const [a, b] = PR[k]; playSeg('pr', a, b, 'praise'); };
+function stopAllAudio() { stopCh('main'); stopCh('praise'); try { speechSynthesis.cancel(); } catch (e) {} }
+// warm up decoding after the first tap (keeps the first click fast)
+document.addEventListener('pointerdown', () => { try { acx(); ['pr', 'sp'].forEach(g => AUD[g] && getBuf(g)); } catch (e) {} }, { once: true });
+
+// ---------- V3: Back + Full-screen ----------
+(() => {
+  const bar = document.createElement('div'); bar.id = 'topbar';
+  bar.innerHTML = '<button id="backb" title="Go back" disabled>⬅ Back</button><button id="fsb" title="Full screen">⛶ Full screen</button>';
+  document.body.appendChild(bar);
+  const fsEl = document.documentElement;
+  const canFS = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsb = $('#fsb');
+  if (!canFS) fsb.style.display = 'none';
+  const setFs = () => { fsb.textContent = fsOn() ? '✕ Exit full screen' : '⛶ Full screen'; };
+  fsb.onclick = () => { if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); };
+  document.addEventListener('fullscreenchange', setFs); document.addEventListener('webkitfullscreenchange', setFs);
+  // in-app navigation history (main tabs + grammar sub-tabs)
+  let depth = 0, restoring = false;
+  const state = () => ({ p: ($('nav button.on') || {}).dataset?.p, g: ($('#gsub button.on') || {}).dataset?.g });
+  const show = (s) => {
+    restoring = true;
+    const b = s.p && $(`nav button[data-p="${s.p}"]`); if (b) b.click();
+    if (s.g) gTab(s.g);
+    restoring = false;
+  };
+  const push = () => { if (restoring) return; setTimeout(() => { const s = state(), h = history.state || {}; if (s.p === h.p && s.g === h.g) return; depth++; history.pushState({ ...s, d: depth }, ''); $('#backb').disabled = false; }, 0); };
+  history.replaceState({ ...state(), d: 0 }, '');
+  $$('nav button').forEach(b => b.addEventListener('click', push));
+  $$('#gsub button').forEach(b => b.addEventListener('click', push));
+  window.addEventListener('popstate', e => { const s = e.state || {}; depth = s.d || 0; $('#backb').disabled = depth === 0; autoPause(); show(s); });
+  $('#backb').onclick = () => { if (depth > 0) history.back(); };
+})();
+
+// ---------- V3: Pause / Stop for Bubble Blast ----------
+(() => {
+  const ctl = document.createElement('div'); ctl.className = 'gctl';
+  ctl.innerHTML = '<button class="btn sm" id="gpause" disabled>⏸ Pause</button><button class="btn sm alt" id="gstop" disabled>⏹ Stop</button>';
+  $('#arena').before(ctl);
+})();
+const gCtl = on => { $('#gpause').disabled = !on; $('#gstop').disabled = !on; $('#gpause').textContent = '⏸ Pause'; };
+function gPauseToggle() {
+  if (!G.pool || G.over) return;
+  if (!G.paused) {
+    G.paused = true; clearInterval(G.tick); G.pausedAt = Date.now(); stopAllAudio();
+    $('#gpause').textContent = '▶ Resume';
+    const o = $('#gover'); o.style.display = 'flex'; o.innerHTML = '<h3>⏸ Paused</h3><div>Take a break! Your score and time are saved.</div><button class="btn" id="gres">▶ Resume</button> <button class="btn alt" id="gquit">⏹ Stop game</button>';
+    $('#gres').onclick = gPauseToggle; $('#gquit').onclick = gStop;
+  } else {
+    G.paused = false; G.t0 += Date.now() - G.pausedAt; $('#gover').style.display = 'none'; $('#gpause').textContent = '⏸ Pause';
+    if (G.q && G.tf) G.tick = setInterval(G.tf, 30);
+  }
+}
+function gStop() {
+  if (!G.pool) return; clearInterval(G.tick); G.over = true; G.paused = false; G.q = null; stopAllAudio();
+  $$('.bub').forEach(b => b.remove()); gCtl(false);
+  const o = $('#gover'); o.style.display = 'flex';
+  o.innerHTML = `<h3>⏹ Game stopped</h3><div>Your score: <b>${G.score}</b></div><button class="btn" id="gstart">▶ Play again</button>`; $('#gstart').onclick = gStart;
+  $('#ctext').innerHTML = 'Press <b>Play again</b> to start a new game.';
+}
+$('#gpause').onclick = gPauseToggle; $('#gstop').onclick = gStop;
+
+// ---------- V3: Pause / Stop for Grammar Race ----------
+(() => {
+  const ctl = document.createElement('div'); ctl.className = 'gctl';
+  ctl.innerHTML = '<button class="btn sm" id="rpause" disabled>⏸ Pause</button><button class="btn sm alt" id="rstop" disabled>⏹ Stop</button>';
+  $('#rtrack').before(ctl);
+})();
+const rCtl = on => { $('#rpause').disabled = !on; $('#rstop').disabled = !on; $('#rpause').textContent = '⏸ Pause'; };
+function rPauseToggle() {
+  if (!R.on) return;
+  if (!R.paused) {
+    R.paused = true; clearInterval(R.bot); stopAllAudio(); $('#rpause').textContent = '▶ Resume'; $('#ropts').classList.add('frozen');
+    const o = $('#rover'); o.style.display = 'flex'; o.innerHTML = '<h3>⏸ Paused</h3><div>The robot is waiting for you!</div><button class="btn" id="rres">▶ Resume</button> <button class="btn alt" id="rquit">⏹ Stop race</button>';
+    $('#rres').onclick = rPauseToggle; $('#rquit').onclick = rStop;
+  } else {
+    R.paused = false; $('#rover').style.display = 'none'; $('#rpause').textContent = '⏸ Pause'; $('#ropts').classList.remove('frozen');
+    R.bot = setInterval(R.botf, R.ms);
+  }
+}
+function rStop() {
+  if (!R.tops) return; R.on = false; R.paused = false; clearInterval(R.bot); stopAllAudio(); rCtl(false); $('#ropts').classList.remove('frozen');
+  const o = $('#rover'); o.style.display = 'flex';
+  o.innerHTML = `<h3>⏹ Race stopped</h3><div>Correct answers: <b>${R.ok}</b> of <b>${R.n}</b></div><button class="btn" id="rstart">▶ Race again</button>`; $('#rstart').onclick = rStart;
+  $('#rq').innerHTML = ''; $('#ropts').innerHTML = ''; $('#rfb').innerHTML = '';
+}
+$('#rpause').onclick = rPauseToggle; $('#rstop').onclick = rStop;
+// pause running games automatically when the student leaves the page or the tab
+function autoPause() { if (G.pool && !G.over && !G.paused && G.q) gPauseToggle(); if (R.on && !R.paused) rPauseToggle(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+$$('nav button').forEach(b => b.addEventListener('click', autoPause, true));
+$$('#gsub button').forEach(b => b.addEventListener('click', autoPause, true));
+
+// ---------- V3: Say it! record + pronunciation check ----------
+const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+const HOMO = { wear: ['where', 'ware'], pair: ['pear', 'pare'], bear: ['bare'], knight: ['night'], write: ['right', 'rite'], heel: ['heal', 'hell'], sign: ['sine'], weigh: ['way', 'whey'], gray: ['grey'], coal: ['cole', 'kohl'], rose: ['rows'], whales: ['wales', 'wails'], team: ['teem'], pie: ['pi'], oars: ['ores', 'ors'], toad: ['towed'], plane: ['plain'], stairs: ['stares'], pearl: ['purl'], three: ['3'], third: ['3rd'], knee: ['nee'], seal: ['ceil'], sock: ['sok'], bugs: ['bug'], girls: ['girl'], coins: ['coin'], 'solar system': ['solar systems'], 'free verse': ['free first', 'free verse'] };
+const norm = s => (s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return dp[m][n]; }
+function judge(target, alts) {
+  const t = norm(target), tt = t.replace(/ /g, ''), ok = [t, ...(HOMO[t] || [])].map(x => x.replace(/ /g, ''));
+  let best = { s: 0, heard: alts[0] || '' };
+  alts.forEach(a => {
+    const n = norm(a); const words = n.split(' ');
+    const cands = [n.replace(/ /g, ''), ...words, ...words.slice(0, -1).map((w, i) => w + words[i + 1])];
+    cands.forEach(c => { const s = ok.includes(c) ? 1 : 1 - lev(c, tt) / Math.max(c.length, tt.length); if (s > best.s) best = { s, heard: a }; });
+  });
+  return best;
+}
+(() => {
+  const m = document.createElement('div'); m.id = 'recm'; m.innerHTML = `<div class="recbox" role="dialog" aria-label="Pronunciation check">
+   <button class="recx" title="Close">✕</button><h3>🎤 Say it!</h3>
+   <div class="recpic"></div><div class="recword"></div><div class="ipa recipa"></div>
+   <div class="recrow"><button class="spk" id="recmodel">🔊 Listen first</button></div>
+   <button id="recmic" title="Tap and say the word">🎤</button>
+   <div id="recstat">Tap the microphone and say the word.</div>
+   <div id="recres"></div>
+   <div class="recrow"><button class="spk s2" id="recmine" disabled>▶ Hear my voice</button></div>
+   <small id="recnote"></small></div>`;
+  document.body.appendChild(m);
+  m.querySelector('.recx').onclick = closeRec; m.onclick = e => { if (e.target === m) closeRec(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('on')) closeRec(); });
+  $('#recnote').textContent = SRC ? 'Voice checking uses your browser’s speech recognition (best in Chrome, Edge or Safari). Allow the microphone when asked.' : 'Your browser cannot check pronunciation automatically, but you can record yourself and compare with the model voice.';
+})();
+let RX = {};
+function openRec(x) {
+  RX = { x, url: null };
+  $('#recm .recpic').innerHTML = pic(x.id); $('#recm .recword').textContent = x.w; $('#recm .recipa').textContent = x.ipa;
+  $('#recres').innerHTML = ''; $('#recstat').textContent = 'Tap the microphone and say the word.'; $('#recmine').disabled = true;
+  $('#recmodel').onclick = () => sayW(x); $('#recmic').onclick = recStart; $('#recmine').onclick = () => { if (RX.url) { stopAllAudio(); new Audio(RX.url).play(); } };
+  $('#recm').classList.add('on'); setTimeout(() => sayW(x), 250);
+}
+function closeRec() { recCleanup(); $('#recm').classList.remove('on'); }
+function recCleanup() { try { RX.sr && RX.sr.abort(); } catch (e) {} try { RX.mr && RX.mr.state !== 'inactive' && RX.mr.stop(); } catch (e) {} try { RX.stream && RX.stream.getTracks().forEach(t => t.stop()); } catch (e) {} clearTimeout(RX.to); $('#recmic').classList.remove('live'); }
+async function recStart() {
+  if (RX.busy) { recFinish(); return; }
+  stopAllAudio(); recCleanup(); RX.busy = true; RX.alts = []; RX.got = false;
+  $('#recres').innerHTML = ''; $('#recmic').classList.add('live'); $('#recstat').textContent = '🔴 Listening… say the word now!';
+  // 1) record the student's voice
+  try {
+    RX.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (window.MediaRecorder) { const ch = []; RX.mr = new MediaRecorder(RX.stream); RX.mr.ondataavailable = e => e.data.size && ch.push(e.data); RX.mr.onstop = () => { if (ch.length) { RX.url = URL.createObjectURL(new Blob(ch, { type: RX.mr.mimeType || 'audio/webm' })); $('#recmine').disabled = false; } }; RX.mr.start(); }
+  } catch (e) { RX.busy = false; $('#recmic').classList.remove('live'); $('#recstat').innerHTML = '⚠️ The microphone is blocked. Allow microphone access in your browser and try again.'; return; }
+  // 2) check the pronunciation
+  if (SRC) {
+    const sr = new SRC(); RX.sr = sr; sr.lang = 'en-US'; sr.interimResults = false; sr.maxAlternatives = 5; sr.continuous = false;
+    sr.onresult = e => { RX.got = true; for (const r of e.results) for (let i = 0; i < r.length; i++) RX.alts.push(r[i].transcript); };
+    sr.onerror = e => { RX.err = e.error; };
+    sr.onend = () => recFinish();
+    try { sr.start(); } catch (e) { RX.err = 'start'; }
+    RX.to = setTimeout(recFinish, 6000);
+  } else { $('#recstat').textContent = '🔴 Recording… tap the microphone again to stop.'; RX.to = setTimeout(recFinish, 4000); }
+}
+function recFinish() {
+  if (!RX.busy) return; RX.busy = false; clearTimeout(RX.to);
+  try { RX.sr && RX.sr.stop(); } catch (e) {}
+  setTimeout(() => { try { RX.mr && RX.mr.state !== 'inactive' && RX.mr.stop(); } catch (e) {} try { RX.stream && RX.stream.getTracks().forEach(t => t.stop()); } catch (e) {} }, 150);
+  $('#recmic').classList.remove('live');
+  const x = RX.x, res = $('#recres');
+  if (!SRC || (!RX.got && RX.err && RX.err !== 'no-speech')) {
+    $('#recstat').textContent = SRC ? 'I could not check your voice this time.' : 'Done!';
+    res.innerHTML = `<div class="recself">Listen to <b>your voice</b>, then to the <b>model</b>. Do they sound the same?<br><button class="spk" id="recyes">👍 Yes!</button> <button class="spk s2" id="recno">🔁 Try again</button></div>`;
+    $('#recyes').onclick = () => { good(); res.innerHTML = '<div class="recok">🌟 Great practice!</div>'; }; $('#recno').onclick = recStart; return;
+  }
+  if (!RX.got || !RX.alts.length) { $('#recstat').textContent = 'I didn’t hear anything.'; res.innerHTML = '<div class="recmid">🎤 Tap the microphone, then say the word clearly and loudly.</div>'; softTone(); return; }
+  const j = judge(x.w, RX.alts); const heard = norm(j.heard);
+  $('#recstat').textContent = 'You said: “' + heard + '”';
+  if (j.s >= 0.99) { good(); res.innerHTML = `<div class="recok">✅ Excellent pronunciation!<br><span>${'⭐'.repeat(3)}</span></div>`; }
+  else if (j.s >= 0.7) { softTone(); prSay('e1'); res.innerHTML = `<div class="recmid">👍 Almost! Listen to the model again and say <b>${x.w}</b> once more.<br><span>⭐⭐☆</span></div>`; }
+  else { bad(); res.innerHTML = `<div class="recno">💪 Nice try! I heard “${heard}”. Listen carefully and try again.<br><span>⭐☆☆</span></div>`; }
+}
 
 // ---------- TABS ----------
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.panel').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});

@@ -1,4 +1,4 @@
-# Grade 3 Wonders Word Lab — Units 1–3
+# Grade 3 Study, Play, and Practice Lab — Units 1–3
 
 Interactive practice for Grade 3 students: vocabulary and spelling picture dictionaries, grammar rules with examples, the Bubble Blast and Grammar Race games, and practice activities.
 
