@@ -748,7 +748,7 @@ try { ME.name = localStorage.getItem('g3user'); } catch (e) {}
 })();
 
 // ---------- V5: progress tracking (sends results to the teacher's Google Sheet) ----------
-const MON_URL = '';
+const MON_URL = 'https://script.google.com/macros/s/AKfycbwh63NQbGRP-0u2skrO4G1py2jYIyoncNCwgOxLFikn2uzi-Ays-qPSQSanZk9ylBtSog/exec';
 const MONON = /^https:\/\/script\.google\.com\//.test(MON_URL);
 let MQ = []; try { MQ = JSON.parse(localStorage.getItem('g3mq') || '[]'); } catch (e) { MQ = []; }
 const saveQ = () => { try { localStorage.setItem('g3mq', JSON.stringify(MQ.slice(-300))); } catch (e) {} };
@@ -828,7 +828,7 @@ function drawDash() {
   const el = $('#tdash'), nk = s => String(s).toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, '');
   const since = DF.days ? Date.now() - DF.days * 864e5 : 0;
   // rows: [time, student, class, type, activity, section, score, total, pct, stars, minutes, detail]
-  const rows = DD.rows.filter(r => r[0] >= since && (!DF.cls || r[2] === DF.cls));
+  const rows = DD.rows.filter(r => r[3] !== 'test' && r[2] !== '?' && r[0] >= since && (!DF.cls || r[2] === DF.cls));
   const roster = DD.roster.filter(r => !DF.cls || r[0] === DF.cls);
   const S = {}; roster.forEach(([c, n]) => S[nk(n)] = { n, c, last: 0, min: 0, acts: 0, pcts: [], stars: 0, say: [0, 0], days: new Set() });
   rows.forEach(r => {
