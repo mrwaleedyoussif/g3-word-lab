@@ -172,6 +172,23 @@ header{padding-top:58px}
 .gm-o{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;background:#fff;border-radius:12px;padding:8px 12px;border-left:5px solid #ef476f}
 .gm-w{color:#b00020;text-decoration:line-through;text-decoration-color:rgba(176,0,32,.4)}.gm-r{color:#06805f;font-weight:800}.gm-o small{grid-column:1/-1;color:#555}
 @media (max-width:600px){.gm-o{grid-template-columns:1fr}}
+#spdb{position:fixed;right:140px;bottom:12px;z-index:10000;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:bold;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer;color:#3b2a8f}
+#spdb.on{background:#efe9ff;color:#6a2bd9}
+#spdb.busy::after{content:'';display:inline-block;width:11px;height:11px;margin-left:7px;border:2px solid #c9b8ff;border-top-color:#6a2bd9;border-radius:50%;animation:spdspin .7s linear infinite;vertical-align:-1px}
+@keyframes spdspin{to{transform:rotate(360deg)}}
+#spdp{position:fixed;bottom:62px;right:80px;z-index:10001;width:280px;max-width:calc(100vw - 24px);background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(40,20,90,.28);font-family:Nunito,system-ui,sans-serif}
+#spdp[hidden],#spdt[hidden]{display:none}
+#spdp .spd-h{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px;color:#4a2bb0;margin-bottom:10px}
+#spdp .spd-list{display:flex;flex-direction:column;gap:6px}
+#spdp .spd-list button{display:flex;justify-content:space-between;align-items:center;border:2px solid #e3d9ff;background:#f8f5ff;border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;color:#3b2a8f;cursor:pointer;text-align:left}
+#spdp .spd-list button span{font-weight:800;color:#8a74d6;font-size:13px}
+#spdp .spd-list button.on{background:#6a2bd9;border-color:#6a2bd9;color:#fff}
+#spdp .spd-list button.on span{color:#e6dcff}
+#spdp .spd-test{width:100%;margin-top:10px;border:0;border-radius:12px;padding:9px;background:linear-gradient(90deg,#3f6cf0,#a13ad8);color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+#spdp .spd-note{font-size:12px;color:#777;text-align:center;margin-top:8px}
+#spdt{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;z-index:10002;background:#333;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;max-width:90vw}
+@media (max-width:600px){#spdb{right:12px!important;bottom:60px;padding:8px 12px;font-size:14px}#spdp{right:12px!important;bottom:108px}}
+@media print{#spdb,#spdp,#spdt{display:none!important}}
 /* V4 sign-in */
 #login{display:none}
 body.locked #login{display:flex;position:fixed;inset:0;z-index:20000;background:linear-gradient(135deg,#4361ee,#7209b7 55%,#f72585);align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -903,6 +920,101 @@ renderGL = function () {
   delete GMORE.g12;
 })();
 renderGL(); renderGActs();
+
+// ---------- V3: Reading-speed control (natural voice) ----------
+// Slow / fast versions of every recorded word, sentence, example and grammar clip were
+// made offline with the Rubber Band (R3) engine: same voice, same pitch, pauses lengthened
+// like a teacher speaking slowly. They live next to the page in spd/<speed>/ and are
+// downloaded only when a student picks that speed (and only the part being used).
+const SPD_LIST = [[0.6, '🐢 Very slow'], [0.75, 'Slow'], [0.9, 'A bit slow'], [1, 'Normal'], [1.25, '🐇 Fast']];
+let SPEED = 1;
+try { const s = parseFloat(localStorage.getItem('g3speed')); if (SPD_LIST.some(x => x[0] === s)) SPEED = s; } catch (e) {}
+const SPD_BASE = 'spd/';
+const SPD_SEG = {}, SPD_BUF = {}, SPD_DEC = {};
+let SPD_TOKEN = 0, SPD_FAILED = false;
+function spdSeg(s) {
+  if (!SPD_SEG[s]) SPD_SEG[s] = fetch(SPD_BASE + s + '/seg.json', { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); });
+  return SPD_SEG[s];
+}
+function spdBuf(s, g) {
+  const k = s + '/' + g;
+  if (SPD_BUF[k]) return Promise.resolve(SPD_BUF[k]);
+  if (!SPD_DEC[k]) SPD_DEC[k] = fetch(SPD_BASE + k + '.mp3', { cache: 'force-cache' })
+    .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => { const p = acx().decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }))
+    .then(b => (SPD_BUF[k] = b))
+    .catch(e => { delete SPD_DEC[k]; throw e; });
+  return SPD_DEC[k];
+}
+function playBuf(buf, a, b, ch) {
+  const ctx = acx(); stopCh(ch); try { speechSynthesis.cancel(); } catch (e) {}
+  const src = ctx.createBufferSource(), gn = ctx.createGain(); src.buffer = buf; src.connect(gn); gn.connect(ctx.destination);
+  const t = ctx.currentTime + 0.01, dur = Math.max(0.08, Math.min(b, buf.duration) - a);
+  gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(1, t + 0.012);
+  gn.gain.setValueAtTime(1, t + dur - 0.025); gn.gain.linearRampToValueAtTime(0, t + dur);
+  src.start(t, a, dur); CUR[ch] = src;
+}
+const play1x = play;
+play = function (key, fallback) {
+  if (MUTE) return;
+  if (SPEED === 1 || !hasAudio || !SEG[key]) { play1x(key, fallback); return; }
+  const s = SPEED, tok = ++SPD_TOKEN;
+  stopCh('main');
+  const slow = setTimeout(() => spdBusy(true), 250);
+  spdSeg(s).then(m => {
+    const sg = m[key]; if (!sg) throw 0;
+    return spdBuf(s, sg[0]).then(buf => { if (tok === SPD_TOKEN) playBuf(buf, sg[1], sg[2], 'main'); });
+  }).catch(() => {
+    if (tok !== SPD_TOKEN) return;
+    if (!SPD_FAILED) { SPD_FAILED = true; spdToast('Slow/fast audio could not load — playing at normal speed.'); }
+    play1x(key, fallback);
+  }).finally(() => { clearTimeout(slow); spdBusy(false); });
+};
+
+// device voice (used where no recording exists) follows the same speed
+tts = function (text) {
+  if (MUTE || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
+  u.rate = Math.min(2, Math.max(0.3, 0.85 * SPEED));
+  const v = speechSynthesis.getVoices().find(v => /en-US/i.test(v.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+};
+
+// ---------- UI: floating "Speed" button + panel ----------
+let spdBusy = () => {}, spdToast = () => {};
+(() => {
+  const btn = document.createElement('button'); btn.id = 'spdb'; btn.title = 'Reading speed';
+  const pan = document.createElement('div'); pan.id = 'spdp'; pan.hidden = true;
+  pan.innerHTML = `<div class="spd-h">🎧 Reading speed</div>
+    <div class="spd-list">${SPD_LIST.map(([v, l]) => `<button data-v="${v}"><b>${l}</b><span>${v}×</span></button>`).join('')}</div>
+    <button class="spd-test">▶ Listen: “Our community planted a garden together.”</button>
+    <div class="spd-note">Same teacher's voice — just slower or faster.</div>`;
+  const toast = document.createElement('div'); toast.id = 'spdt'; toast.hidden = true;
+  document.body.appendChild(pan); document.body.appendChild(btn); document.body.appendChild(toast);
+  const name = v => (SPD_LIST.find(x => x[0] === v) || [0, ''])[1];
+  const show = () => {
+    btn.textContent = (SPEED === 1 ? '⏱️ Speed' : SPEED < 1 ? '🐢 Speed ' + SPEED + '×' : '🐇 Speed ' + SPEED + '×');
+    btn.classList.toggle('on', SPEED !== 1);
+    pan.querySelectorAll('.spd-list button').forEach(b => b.classList.toggle('on', +b.dataset.v === SPEED));
+  };
+  spdBusy = on => btn.classList.toggle('busy', on);
+  spdToast = msg => { toast.textContent = msg; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => toast.hidden = true, 4000); };
+  const test = () => { try { play('s_community', 'Our community planted a garden together.'); } catch (e) {} };
+  pan.querySelectorAll('.spd-list button').forEach(b => b.onclick = () => {
+    SPEED = +b.dataset.v; SPD_FAILED = false;
+    try { localStorage.setItem('g3speed', String(SPEED)); } catch (e) {}
+    show(); test();
+  });
+  pan.querySelector('.spd-test').onclick = test;
+  const place = () => { const m = document.getElementById('mute'); const r = m ? m.offsetWidth + 22 : 140; btn.style.right = r + 'px'; pan.style.right = Math.max(12, r - 60) + 'px'; };
+  btn.onclick = e => { e.stopPropagation(); pan.hidden = !pan.hidden; place(); };
+  pan.onclick = e => e.stopPropagation();
+  document.addEventListener('click', () => { pan.hidden = true; });
+  window.addEventListener('resize', place);
+  show(); setTimeout(place, 0); setTimeout(place, 800);
+  if (SPEED !== 1) spdSeg(SPEED).catch(() => {});
+})();
 
 // ---------- V4: student sign-in (light classroom gate) ----------
 // Passwords are generated from each name with a fixed key, so they never change and need no server.
