@@ -674,6 +674,10 @@ $$('#gsub button').forEach(b => b.addEventListener('click', autoPause, true));
 
 // ---------- V3: Say it! record + pronunciation check ----------
 const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Phones/tablets give the microphone to ONE user at a time: recording + speech recognition together
+// leaves recognition hearing silence. There we run recognition alone (the voice check matters most).
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+const REC_TOO = !SRC || !MOBILE;
 const HOMO = { wear: ['where', 'ware'], pair: ['pear', 'pare'], bear: ['bare'], knight: ['night'], write: ['right', 'rite'], heel: ['heal', 'hell'], sign: ['sine'], weigh: ['way', 'whey'], gray: ['grey'], coal: ['cole', 'kohl'], rose: ['rows'], whales: ['wales', 'wails'], team: ['teem'], pie: ['pi'], oars: ['ores', 'ors'], toad: ['towed'], plane: ['plain'], stairs: ['stares'], pearl: ['purl'], three: ['3'], third: ['3rd'], knee: ['nee'], seal: ['ceil'], sock: ['sok'], bugs: ['bug'], girls: ['girl'], coins: ['coin'], 'solar system': ['solar systems'], 'free verse': ['free first', 'free verse'] };
 const norm = s => (s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
 function lev(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return dp[m][n]; }
@@ -700,6 +704,7 @@ function judge(target, alts) {
   document.body.appendChild(m);
   m.querySelector('.recx').onclick = closeRec; m.onclick = e => { if (e.target === m) closeRec(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('on')) closeRec(); });
+  if (!REC_TOO) $('#recmine').parentNode.style.display = 'none';
   $('#recnote').textContent = SRC ? 'Voice checking uses your browser’s speech recognition (best in Chrome, Edge or Safari). Allow the microphone when asked.' : 'Your browser cannot check pronunciation automatically, but you can record yourself and compare with the model voice.';
 })();
 let RX = {};
@@ -716,8 +721,8 @@ async function recStart() {
   if (RX.busy) { recFinish(); return; }
   stopAllAudio(); recCleanup(); RX.busy = true; RX.alts = []; RX.got = false;
   $('#recres').innerHTML = ''; $('#recmic').classList.add('live'); $('#recstat').textContent = '🔴 Listening… say the word now!';
-  // 1) record the student's voice
-  try {
+  // 1) record the student's voice (computers only: see MOBILE above)
+  if (REC_TOO) try {
     RX.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (window.MediaRecorder) { const ch = []; RX.mr = new MediaRecorder(RX.stream); RX.mr.ondataavailable = e => e.data.size && ch.push(e.data); RX.mr.onstop = () => { if (ch.length) { RX.url = URL.createObjectURL(new Blob(ch, { type: RX.mr.mimeType || 'audio/webm' })); $('#recmine').disabled = false; } }; RX.mr.start(); }
   } catch (e) { RX.busy = false; $('#recmic').classList.remove('live'); $('#recstat').innerHTML = '⚠️ The microphone is blocked. Allow microphone access in your browser and try again.'; return; }
@@ -726,6 +731,7 @@ async function recStart() {
     const sr = new SRC(); RX.sr = sr; sr.lang = 'en-US'; sr.interimResults = false; sr.maxAlternatives = 5; sr.continuous = false;
     sr.onresult = e => { RX.got = true; for (const r of e.results) for (let i = 0; i < r.length; i++) RX.alts.push(r[i].transcript); };
     sr.onerror = e => { RX.err = e.error; };
+    if (!REC_TOO) $('#recstat').textContent = '🔴 Listening… say the word now!';
     sr.onend = () => recFinish();
     try { sr.start(); } catch (e) { RX.err = 'start'; }
     RX.to = setTimeout(recFinish, 6000);
@@ -737,6 +743,13 @@ function recFinish() {
   setTimeout(() => { try { RX.mr && RX.mr.state !== 'inactive' && RX.mr.stop(); } catch (e) {} try { RX.stream && RX.stream.getTracks().forEach(t => t.stop()); } catch (e) {} }, 150);
   $('#recmic').classList.remove('live');
   const x = RX.x, res = $('#recres');
+  if (!RX.got && (RX.err === 'not-allowed' || RX.err === 'service-not-allowed' || RX.err === 'audio-capture')) {
+    $('#recstat').innerHTML = '⚠️ The microphone is blocked. Allow microphone access for this site in your browser settings, then try again.'; return;
+  }
+  if (!REC_TOO && !RX.got && RX.err && RX.err !== 'no-speech') {
+    $('#recstat').textContent = 'I could not check your voice this time.';
+    res.innerHTML = '<div class="recmid">📶 Check the internet connection, then tap the microphone and try again.</div>'; softTone(); return;
+  }
   if (!SRC || (!RX.got && RX.err && RX.err !== 'no-speech')) {
     $('#recstat').textContent = SRC ? 'I could not check your voice this time.' : 'Done!';
     res.innerHTML = `<div class="recself">Listen to <b>your voice</b>, then to the <b>model</b>. Do they sound the same?<br><button class="spk" id="recyes">👍 Yes!</button> <button class="spk s2" id="recno">🔁 Try again</button></div>`;
